@@ -1,0 +1,17 @@
+{
+  "id": "./?app=chepio-play",
+  "name": "Chepio Play",
+  "short_name": "Chepio Play",
+  "description": "Семейная игровая библиотека Chepio Play",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fcf7e9",
+  "theme_color": "#fcf7e9",
+  "icons": [
+    { "src": "icons/play-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/play-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/play-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

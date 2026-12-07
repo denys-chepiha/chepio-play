@@ -2,17 +2,19 @@
 
 Chepio Play is a collection of browser games. Its first game, **Hospital · Маленький доктор**, is a Russian-language, touch-first hospital game for children aged four to five.
 
-## Play Hospital
+## Open the library
 
-Open the site root or `/games/hospital/`. Choose **Играть**, enter the doctor's name, and choose a portrait. On later visits, select a saved doctor, use the pencil to rename one, or create another. Cards and scores belong to this browser and origin.
+Open the site root to see the Chepio Play game library. Hover over the Hospital card, hold a finger on its picture, or press **Демо** to preview a walk through the hospital, a patient visit and the ambulance. **Об игре** opens a description. **Играть** opens Hospital at `/games/hospital/`.
 
-Touch a ringing ward door, then a patient. Match the pictured tool to the request. The nurse's desk shows calls on all five floors. The lift connects all floors, and a stairwell door takes the doctor one floor at a time. Ten stars go to the doctor for each completed request. A five-minute shift covers 08:00–18:00.
+Choose **Играть** in Hospital, name the doctor and choose a portrait. On later visits, choose an existing card, use its pencil to rename the doctor or create another. Profiles and scores persist in this browser on this origin.
 
-For an 11-inch iPad, use the expand button in the header or launch the website as a Home Screen app. In Safari, use **Share → Add to Home Screen**, then enable **Open as Web App** when offered. Once the first online installation finishes, a shift works offline. HTTPS enables the service worker on the tablet. [Apple's iPad guide](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados)
+Touch a ringing ward door and then a patient. Look at the picture above their head, open the doctor's bag and drag the item to the indicated body part. A drink goes to the mouth. A plaster can go on a knee, elbow or hand. Each completed request earns ten stars. Five minutes of play cover the shift from 08:00 to 18:00. The nurse's desk shows calls on all five floors. A stairwell door leads to an adjacent floor while the lift is busy.
+
+To install on an 11-inch iPad, open the library in Safari and select **Share → Add to Home Screen**. Enable **Open as Web App** when offered. The Chepio Play icon launches the library in its own window. After its first online download completes, the library, preview and game work offline. Inside Hospital, the expand button requests fullscreen where the browser supports it. [Apple's iPad guide](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados)
 
 ## Run locally
 
-Use Node.js 22.12 or later and pnpm 11.25.0. From the repository root, run the following commands.
+Use Node.js 22.13 or later and pnpm 11.25.0. From the repository root, run the following commands.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -33,14 +35,16 @@ The preview serves only `dist/`, defaults to port 4173, and prints the address t
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | Collection entrance pointing to the first game |
-| `games/hospital/` | Hospital's entry, simulation, UI, artwork, offline worker and rules tests |
-| `scripts/buildCollection.mjs` | Generate a content-versioned offline pack and copy the collection entrance |
+| `index.html`, `platform/` | Library, game registry, previews, installation and root offline worker |
+| `games/hospital/` | Hospital entry, simulation, profiles, interactive care, UI and rules tests |
+| `public/icons/`, `public/manifest.webmanifest` | Home Screen icon family and shared app identity |
+| `public/games/hospital/art/` | Department scenery, characters, animation sheets and transport art |
+| `scripts/buildCollection.mjs` | Generate a versioned offline pack from the finished library and games |
 | `scripts/serve.mjs` | Serve the built collection for desktop and tablet testing |
 | `docs/hospital.md` | Hospital floor plan, care catalogue and game rules |
 | `docs/decisions/` | Technical decisions and their consequences |
 
-Each future game can own its own route, assets, manifest and storage keys under `games/`. Hospital uses Vite for development and bundling. Its browser code uses standard DOM, CSS, Web Audio, Web Storage, Cache Storage and service worker APIs. The application has no server-side account system.
+Each game has its own route, assets and storage keys. To add a game, register its card and preview in `platform/games.js`, add its HTML entry to the Vite inputs, and place the game's static art under `public/games/<id>/`. The library provides one installation identity. Hospital uses standard DOM, CSS, Web Audio and Web Storage APIs.
 
 ## Hosting
 

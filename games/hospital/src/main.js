@@ -6,15 +6,17 @@ import { byId, escapeText, button, modal, closeModal, requestClose, say, chime }
 import { actors, actorImage } from './catalog.js'
 // Services
 import { allProfiles, currentProfile, chooseProfile, putProfile, hasSound, toggleSound, storageAvailable } from './profiles.js'
+import { registerOffline } from '../../../platform/offline.js'
 // Styles
 import './shell.css'
 import './scenes.css'
+import './characters.css'
 
 let game = null
 let editId, formActor = 0, page = 0
 const guide = [
   { title: 'Найди вызов', text: 'У двери звенит колокольчик. Коснись двери, затем пациента в палате.', icons: ['bell','bed','hand'] },
-  { title: 'Помоги пациенту', text: 'Пациент покажет, что болит. Найди предмет с такой же картинкой.', icons: ['knee','patch','heart'] },
+  { title: 'Помоги пациенту', text: 'Посмотри на облачко, открой сумку сверху и перетащи предмет к кружку. Воду поднеси ко рту, а пластырь — к ранке.', icons: ['case','patch','hand'] },
   { title: 'Меняй этажи', text: 'Лифт отвезёт тебя на другой этаж. Когда в нём каталка, нажми на дверь лестницы.', icons: ['lift','stairs','up'] },
   { title: 'Собери звёзды', text: 'За помощь ты получаешь звёзды. Когда солнце зайдёт, смена закончится.', icons: ['sun','heart','star'] }
 ]
@@ -110,7 +112,8 @@ document.addEventListener('click', event => {
   if (target.id === 'sound') { toggleSound(); if (!hasSound()) window.speechSynthesis?.cancel(); updateSound(); chime(); return }
   if (target.id === 'full') { fullscreen(); return }
   if (target.id === 'close') { requestClose(); return }
-  if (target.id === 'pause' || target.id === 'brand') { if (game) game.pause(); else home(); return }
+  if (target.id === 'brand') { if (game) game.pause(); else location.assign('../../'); return }
+  if (target.id === 'pause') { game?.pause(); return }
   if (!action) return
   if (action !== 'tool') chime()
   switch (action) {
@@ -150,13 +153,4 @@ document.addEventListener('keydown', e => {
 })
 updateSound()
 home()
-if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'}).catch(() => {
-      announceOfflineUnavailable()
-    })
-  })
-}
-function announceOfflineUnavailable() {
-  byId('announcement').textContent='Для первого сохранения игры без сети открой её при подключённом интернете.'
-}
+registerOffline('../../')

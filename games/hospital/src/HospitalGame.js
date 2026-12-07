@@ -1,9 +1,10 @@
 // Components
 import { icon } from './art.js'
+import CareVisit from './CareVisit.js'
 import { announce, byId, button, chime, clockText, closeModal, escapeText, modal, say } from './ui.js'
 // Domain
 import Shift, { SHIFT_SECONDS } from './Shift.js'
-import { actors, actorImage, cases, floors, roomNumber, tools } from './catalog.js'
+import { actors, actorImage, cases, floorScenes, floors, roomNumber } from './catalog.js'
 // Services
 import { finishProfile } from './profiles.js'
 
@@ -15,7 +16,8 @@ const byAction = (action, label, content, cls, data = '') => '<button class="'+c
 const at = (x, extra = '') => 'style="--x:'+x+'%;'+extra+'"'
 
 function gurney(actor) {
-  return '<span class="gurney"><img class="gurney-patient" src="'+actorImage(actor)+'" alt=""><i class="quilt"></i><i class="rail"></i><i class="wheel w1"></i><i class="wheel w2"></i></span>'
+  const third=actor%2?'<i class="porter porter-c"></i>':''
+  return '<span class="transport-team"><i class="porter porter-a"></i>'+third+'<span class="gurney"><img class="gurney-patient" src="'+actorImage(actor)+'" alt=""><i class="quilt"></i><i class="rail"></i><i class="wheel w1"></i><i class="wheel w2"></i></span><i class="porter porter-b"></i></span>'
 }
 
 export default class HospitalGame {
@@ -49,6 +51,7 @@ export default class HospitalGame {
 
   destroy() {
     this.closed = true
+    this.visit?.dispose()
     cancelAnimationFrame(this.raf)
     window.speechSynthesis?.cancel()
   }
@@ -71,18 +74,20 @@ export default class HospitalGame {
     const s = this.shift
     const scene = this.bay ? 'bay' : s.room === null ? 'hall' : 'ward'
     const loc = this.bay ? 'Площадка скорой' : s.room === null ? floors[s.floor].name : 'Палата '+roomNumber(s.floor,s.room)+' · '+floors[s.floor].wing[s.room]
+    const art=scene==='hall'?floorScenes[s.floor]:scene==='ward'&&s.floor?'ward-'+s.floor:scene
+    const nurse='<span class="station-nurse" role="img" aria-label="Дежурная медсестра" style="--nurse-col:'+s.floor*25+'%;--desk-bottom:'+([48.5,48.5,46.6,45.6,48.5][s.floor])+'%"></span>'
     byId('stage').innerHTML = '<section class="scene-frame game-world '+scene+'" id="world" style="--floor-color:'+floors[s.floor].color+'" aria-label="'+loc+'">'+
-      '<div class="scene-art"></div><div class="floor-trim"></div>'+(!this.bay?'<span class="unit-emblem">'+icon(floors[s.floor].icon)+'</span>':'')+'<span id="sky-sun">'+icon('sun')+'</span>'+
-      (scene==='hall'?'<svg class="wall-clock" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff2cf"/>'+Array.from({length:12},(_,i)=>'<path d="M50 10v5" stroke="#526955" stroke-width="3" transform="rotate('+i*30+' 50 50)"/>').join('')+'<path id="hour-hand" d="M50 52V29" stroke="#36564b" stroke-width="5"/><path id="minute-hand" d="M50 53V17" stroke="#36564b" stroke-width="3"/><circle cx="50" cy="50" r="3" fill="#d28057"/></svg>':'')+
+      '<div class="scene-art" style="background-image:url(./art/'+art+'.webp)"></div>'+(scene==='hall'?nurse:'')+(!this.bay?'<span class="unit-emblem">'+icon(floors[s.floor].icon)+'</span>':'')+'<span id="sky-sun">'+icon('sun')+'</span>'+
+      (scene==='hall'&&s.floor===0?'<svg class="wall-clock" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff2cf"/>'+Array.from({length:12},(_,i)=>'<path d="M50 10v5" stroke="#526955" stroke-width="3" transform="rotate('+i*30+' 50 50)"/>').join('')+'<path id="hour-hand" d="M50 52V29" stroke="#36564b" stroke-width="5"/><path id="minute-hand" d="M50 53V17" stroke="#36564b" stroke-width="3"/><circle cx="50" cy="50" r="3" fill="#d28057"/></svg>':'')+
       '<div class="day-tint" id="day-tint"></div><div class="window-weather" id="window-weather"></div>'+
       '<div class="location-sign">'+icon(this.bay?'ambulance':s.room===null?floors[s.floor].icon:'bed')+'<span><small>Этаж '+(s.floor+1)+' / 5</small><strong>'+loc+'</strong></span></div>'+
       (s.room!==null || this.bay ? byAction('return','В коридор',icon('back')+'<span>В коридор</span>','scene-back') : '')+
       '<div class="floor-walk" id="walk-area" aria-hidden="true"></div><div id="landmarks"></div>'+
-      '<div class="walking-doctor" id="walker" style="left:'+s.x+'%"><span class="shadow"></span><img src="'+actorImage(this.profile.actor)+'" alt="Доктор"></div>'+
+      '<div class="walking-doctor" id="walker" data-dir="down" style="left:'+s.x+'%;top:'+s.y+'%"><span class="shadow"></span><span class="walker-strip" role="img" aria-label="Доктор" style="background-image:url(./art/walk-'+(this.profile.actor?'leo':'rose')+'.webp)"></span></div>'+
       '<div id="transport-art"></div><div id="travel-art"></div><div id="scene-tip"></div></section>'
     byId('walk-area').addEventListener('pointerdown', e => {
       const bounds = byId('world').getBoundingClientRect()
-      this.walkTo(Math.max(5,Math.min(95,100*(e.clientX-bounds.left)/bounds.width)))
+      this.walkTo(Math.max(5,Math.min(95,100*(e.clientX-bounds.left)/bounds.width)),null,Math.max(69,Math.min(97,100*(e.clientY-bounds.top)/bounds.height)))
     })
     byId('footer').innerHTML = '<div class="live-footer"><div class="live-profile"><span class="profile-face"><img src="'+doctorFace(this.profile.actor)+'" alt=""></span><span class="foot-copy"><small>Доктор</small><strong>'+escapeText(this.profile.name)+'</strong></span></div>'+
       '<button class="hud-button" data-action="map">'+icon('bell')+'<span>Вызовы</span><b id="call-count"></b></button>'+
@@ -101,7 +106,7 @@ export default class HospitalGame {
       return s.roomBeds(s.floor,s.room).map((p,i) => {
         if (!p) return ''
         const info = caseFor(p)
-        const bubble = '<span class="request-bubble">'+icon(info.symptom)+'</span>'
+        const bubble = '<span class="request-bubble">'+icon(info.steps[p.step])+'</span>'
         return byAction('patient',info.name,bubble+'<span class="sitting"><img src="'+actorImage(p.actor)+'" alt=""></span><span class="bed-quilt"></span><span class="patience"><i id="time-'+p.id+'"></i></span>','patient-bed',at(bedX[i])+' data-id="'+p.id+'"')
       }).join('')
     }
@@ -160,23 +165,27 @@ export default class HospitalGame {
     this.drawTransport()
   }
 
-  walkTo(x, action) {
+  walkTo(x, action, y=action?74:this.shift.y) {
     if (this.paused || this.shift.journey || this.shift.service || this.shift.ended) return
-    const from = this.shift.x
-    this.motion = { from, to:x, elapsed:0, duration:Math.max(.15,Math.abs(x-from)/34), action }
-    const w=byId('walker')
-    w.classList.add('walking')
-    w.classList.toggle('facing-left',x<from)
+    const s=this.shift, legs=[]
+    if(Math.abs(x-s.x)>.4)legs.push({x,y:s.y,direction:x<s.x?'left':'right'})
+    if(Math.abs(y-s.y)>.4)legs.push({x,y,direction:y<s.y?'up':'down'})
+    if(!legs.length){this.motion=null;byId('walker').classList.remove('walking');action?.();return}
+    this.motion={legs,action}
+    byId('walker').classList.add('walking')
     if (this.tip) { this.tip=null; byId('scene-tip').innerHTML='' }
   }
   updateMotion(dt) {
     if (!this.motion) return
-    const m=this.motion
-    m.elapsed += dt
-    const part=Math.min(1,m.elapsed/m.duration)
-    this.shift.x=m.from+(m.to-m.from)*part
-    byId('walker').style.left=this.shift.x+'%'
-    if (part<1) return
+    const m=this.motion,leg=m.legs[0],s=this.shift,w=byId('walker')
+    const dx=leg.x-s.x,dy=leg.y-s.y,distance=Math.hypot(dx,dy)
+    const part=distance?Math.min(1,dt*(dx?40:26)/distance):1
+    s.x+=dx*part;s.y+=dy*part
+    w.dataset.dir=leg.direction
+    w.style.left=s.x+'%';w.style.top=s.y+'%';w.style.height=(27+(s.y-69)*.27)+'%'
+    if(part<1)return
+    m.legs.shift()
+    if(m.legs.length)return
     this.motion=null
     byId('walker').classList.remove('walking')
     m.action?.()
@@ -190,6 +199,7 @@ export default class HospitalGame {
   enterRoom(room) {
     this.shift.room=room
     this.shift.x=50
+    this.shift.y=91
     if (this.route?.floor===this.shift.floor && this.route.room===room) this.route=null
     this.drawScene()
     this.hint(this.shift.roomBeds(this.shift.floor,room).some(Boolean)?'hand':'bed',this.shift.roomBeds(this.shift.floor,room).some(Boolean)?'Коснись пациента':'В этой палате пока тихо')
@@ -198,6 +208,7 @@ export default class HospitalGame {
     const oldRoom=this.shift.room
     this.shift.room=null
     this.shift.x=this.bay?51:hallX[oldRoom]??50
+    this.shift.y=77
     this.bay=false
     this.drawScene()
   }
@@ -230,7 +241,7 @@ export default class HospitalGame {
       const people=s.waiting(i).sort((a,b)=>a.due-b.due)
       return '<button class="floor-row" data-action="route" data-floor="'+i+'" '+(!people.length?'disabled':'')+'><span class="floor-number" style="background:'+f.color+'">'+(i+1)+'</span>'+icon(f.icon)+'<strong>'+f.name+'</strong><span class="floor-calls">'+icon(people.length?'bell':'bed')+people.length+'</span></button>'
     }).reverse().join('')
-    modal('map','<div class="nurse-bust"><img src="'+actorImage(2)+'" alt=""></div><h2 id="dialog-title">Вызовы по этажам</h2><div class="floor-list">'+rows+'</div>',closeModal)
+    modal('map','<div class="map-nurse" style="--nurse-col:'+s.floor*25+'%"></div><h2 id="dialog-title">Вызовы по этажам</h2><div class="floor-list">'+rows+'</div>',closeModal)
     if (!update) say('Колокольчики показывают, где нужна помощь.')
   }
   guideRoute(floor) {
@@ -247,38 +258,12 @@ export default class HospitalGame {
   }
 
   care(id, speak=true) {
-    const p=this.shift.beds.find(p=>p?.id===id)
-    if (!p) { this.hint('ambulance','Пациента уже встретила другая бригада'); return }
+    const patient=this.shift.beds.find(p=>p?.id===id)
+    if(!patient){this.hint('ambulance','Пациента уже встретила другая бригада');return}
+    this.visit?.dispose()
     this.selected=id
-    const c=caseFor(p), correct=c.steps[p.step]
-    const options=Object.keys(tools).filter(k=>k!==correct)
-    const one=(id*3+p.step+2)%options.length, two=(one+4)%options.length
-    const tray=[options[one],options[two]]
-    tray.splice((id+p.step+1)%3,0,correct)
-    const choices=tray.map(t=>byAction('tool',tools[t],'<span>'+icon(t)+'</span><small>'+tools[t]+'</small>','tool-tile','data-tool="'+t+'"')).join('')
-    modal('care','<div class="care-heading"><span class="care-tab">'+icon('bed')+' '+roomNumber(p.floor,p.room)+'</span><h2 id="dialog-title">'+c.name+'</h2></div>'+
-      '<div class="care-layout"><div class="exam-patient"><div class="exam-person"><img src="'+actorImage(p.actor)+'" alt="Пациент"><span class="body-spot" style="left:'+c.spot[0]+'%;top:'+c.spot[1]+'%"></span><span id="applied-tool" style="left:'+c.spot[0]+'%;top:'+c.spot[1]+'%"></span></div></div>'+
-      '<div class="care-request"><div class="need-bubble">'+icon(c.symptom)+'<b>›</b>'+icon(correct)+'</div><p>'+tools[correct]+'</p><button class="square" data-action="listen" aria-label="Послушать подсказку">'+icon('sound')+'</button></div></div>'+
-      '<div class="care-timer">'+icon('clock')+'<span class="progress"><i id="care-time"></i></span></div><div class="tool-tray">'+choices+'</div>',()=>{this.selected=null;closeModal()})
-    if (speak) say((p.step?'':c.wish+' ')+tools[correct]+'.')
-    if (this.shift.service) this.applyVisual(this.shift.service.tool)
-  }
-  applyVisual(tool) {
-    const art=byId('applied-tool')
-    if (art) { art.innerHTML=icon(tool); art.classList.add('applying') }
-    document.querySelectorAll('.tool-tile').forEach(el=>{el.disabled=true;el.classList.toggle('correct',el.dataset.tool===tool)})
-  }
-  useTool(target) {
-    const result=this.shift.treat(this.selected,target.dataset.tool)
-    if (result==='retry') {
-      chime('retry')
-      const p=this.shift.beds.find(p=>p?.id===this.selected)
-      if (!p) return
-      const needed=caseFor(p).steps[p.step]
-      target.animate?.([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:240})
-      document.querySelector('[data-tool="'+needed+'"]')?.classList.add('hint-tool')
-      say('Попробуй вот этот предмет. '+tools[needed]+'.')
-    } else if (result==='applied') { chime(); this.applyVisual(target.dataset.tool) }
+    this.visit=new CareVisit(this.shift,patient,()=>{this.selected=null;this.visit=null})
+    this.visit.show(speak)
   }
 
   processEvents() {
@@ -289,7 +274,7 @@ export default class HospitalGame {
         this.hint('building','Этаж '+(s.floor+1)+' · '+floors[s.floor].name)
       } else if (event.type==='expired') {
         if (this.route?.id===event.patient.id) this.route=null
-        if (this.selected===event.patient.id) { this.selected=null; closeModal(); this.hint('ambulance','Пациента встретит другая бригада',6) }
+        if (this.selected===event.patient.id) { this.visit?.dispose();this.visit=null;this.selected=null; closeModal(); this.hint('ambulance','Пациента встретит другая бригада',6) }
       } else if (event.type==='nextStep' && this.selected===event.patient.id) this.care(event.patient.id)
       else if (event.type==='helped') {
         this.lastUi=-1
@@ -297,6 +282,7 @@ export default class HospitalGame {
         if (this.route?.id===event.patient.id) this.route=null
         chime('success')
         if (this.selected===event.patient.id) {
+          this.visit?.dispose();this.visit=null
           this.selected=null
           modal('thanks','<div class="thanks-person"><img src="'+actorImage(event.patient.actor)+'" alt="">'+icon('heart')+'</div><h2 id="dialog-title">Спасибо, доктор!</h2><div class="prize">'+icon('star')+' +10</div>'+button('done-care','check','Дальше','gold wide'),closeModal)
           this.thanksUntil=s.elapsed+3
@@ -306,42 +292,53 @@ export default class HospitalGame {
   }
 
   drawTransport() {
-    const t=this.shift.transport, el=byId('transport-art')
-    if (!t) { if(el.hasChildNodes())el.innerHTML=''; this.transportKey=''; return }
-    const transfer=t.kind==='transfer', age=t.age
-    const origin=transfer?t.patient.floor:3
-    const pickup=age<3.6 && !this.bay && this.shift.floor===origin
-    const lobby=transfer && age>=6 && age<10 && this.shift.floor===0 && this.shift.room===null
-    const car=transfer && age>=6
-    const key=[t.kind,t.patient?.id,pickup,lobby,car,this.bay].join('-')
-    if (this.transportKey!==key) {
+    const s=this.shift,t=s.transport,el=byId('transport-art')
+    if(!t){if(el.hasChildNodes())el.replaceChildren();this.transportKey='';return}
+    const transfer=t.kind==='transfer',age=t.age,p=t.patient,origin=transfer?p.floor:3
+    const inWard=transfer&&!this.bay&&s.floor===origin&&s.room===p.room&&age<3
+    const toLift=!this.bay&&s.floor===origin&&s.room===null&&age>=(transfer?2:0)&&age<6
+    const atReception=!this.bay&&transfer&&s.room===null&&s.floor===0&&age>=6&&age<10.5
+    const car=transfer&&age>=5.4,atBay=this.bay&&car&&age<10.6
+    const actor=p?.actor??5
+    const key=[t.kind,p?.id,inWard,toLift,atReception,car,atBay,this.bay].join('-')
+    if(this.transportKey!==key){
       this.transportKey=key
-      const actor=t.patient?.actor??5
-      el.innerHTML=(pickup||lobby?'<div class="moving-gurney">'+gurney(actor)+'</div>':'')+
-        (this.bay&&car?'<div class="bay-ambulance">'+icon('ambulance')+'</div>':'')+
-        '<div class="transport-status">'+(car?'<div class="transfer-film"><span class="film-cart">'+gurney(actor)+'</span><span class="film-car">'+icon('ambulance')+'</span></div>':icon(transfer?'ambulance':'lift'))+'<strong>'+(car?'Приёмная':transfer?'Перевод пациента':'На операцию')+'</strong></div>'
+      el.innerHTML=(inWard||toLift||atReception||atBay?'<div class="moving-gurney">'+gurney(actor)+'</div>':'')+
+        (this.bay&&car?'<img class="bay-ambulance" alt="Скорая помощь">':'')+
+        '<div class="transport-status'+(car&&!this.bay?' with-film':'')+'">'+
+        (car&&!this.bay?'<div class="transfer-film"><span class="film-cart">'+gurney(actor)+'</span><img class="film-car" alt=""></div>':icon(transfer?'ambulance':'lift'))+
+        '<strong>'+(car?'Приёмная · Скорая помощь':transfer?'Перевод пациента':'На операцию')+'</strong></div>'
     }
+    const progress=(start,end)=>Math.max(0,Math.min(1,(age-start)/(end-start)))
     const cart=el.querySelector('.moving-gurney')
-    if (cart) {
-      const start=this.bay?16:(pickup?(this.shift.room===null?hallX[t.patient?.room??0]:bedX[t.patient?.bed??0]):27)
-      const end=this.bay?59:pickup?27:90
-      const fraction=pickup?age/3.6:Math.min(1,Math.max(0,(age-6)/4))
-      cart.style.left=(start+(end-start)*fraction)+'%'
+    if(cart){
+      const start=inWard?bedX[p.bed]:toLift?hallX[p?.room??0]:atBay?16:27
+      const end=inWard?51:toLift?27:atBay?52:92
+      const part=inWard?progress(0,3):toLift?progress(transfer?2:0,6):atBay?progress(6.6,10.5):progress(6,10.5)
+      cart.style.left=(start+(end-start)*part)+'%'
+      cart.classList.toggle('team-left',end<start)
     }
-    if (car) {
-      const carX=age<8?110-(age-6)*25:age<10.5?60:60+(age-10.5)*22
-      const filmCar=el.querySelector('.film-car'), bigCar=el.querySelector('.bay-ambulance'), filmCart=el.querySelector('.film-cart')
-      if (filmCar) filmCar.style.left=carX+'%'
-      if (bigCar) bigCar.style.left=carX+'%'
-      if (filmCart) { filmCart.style.left=(10+Math.min(1,(age-6)/4)*46)+'%';filmCart.style.opacity=age<10?'1':'0' }
+    const status=el.querySelector('.transport-status')
+    status.classList.toggle('opposite',s.x>62)
+    if(car){
+      const carX=age<7.7?116-47*progress(5.4,7.7):age<10.8?69:69+74*progress(10.8,13)
+      const open=age>=7.55&&age<10.8
+      for(const img of el.querySelectorAll('.film-car,.bay-ambulance')){
+        const src='./art/van-'+(open?'open':'closed')+'.webp'
+        if(img.getAttribute('src')!==src)img.setAttribute('src',src)
+        img.style.left=carX+'%'
+      }
+      const filmCart=el.querySelector('.film-cart')
+      if(filmCart){filmCart.style.left=(8+44*progress(6.6,10.3))+'%';filmCart.style.opacity=age<10.25?'1':'0'}
     }
   }
 
   pause() {
     if (this.shift.ended) return
     this.paused=true
+    this.visit?.dispose();this.visit=null
     window.speechSynthesis?.cancel()
-    modal('pause','<div class="modal-emblem">'+icon('pause')+'</div><h2 id="dialog-title">Пауза</h2><div class="pause-actions">'+button('resume','play','Продолжить','gold wide')+button('game-guide','book','Как играть','cream wide')+button('leave','home','В меню','cream wide')+'</div>',()=>this.resume())
+    modal('pause','<div class="modal-emblem">'+icon('pause')+'</div><h2 id="dialog-title">Пауза</h2><div class="pause-actions">'+button('resume','play','Продолжить','gold wide')+button('game-guide','book','Как играть','cream wide')+button('leave','home','В меню','cream wide')+button('leave-library','gamepad','Библиотека игр','cream wide')+'</div>',()=>this.resume())
   }
   resume() {
     closeModal()
@@ -351,6 +348,9 @@ export default class HospitalGame {
   }
   endShift() {
     this.paused=true
+    this.visit?.dispose()
+    this.visit=null
+    this.selected=null
     finishProfile(this.profile.id,this.shift.score)
     chime('success')
     byId('hour').textContent='18:00'
@@ -361,9 +361,11 @@ export default class HospitalGame {
     say('Смена окончена. Спасибо за помощь, доктор!')
   }
   keyboard(e) {
-    if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return
+    if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return
     e.preventDefault()
-    this.walkTo(Math.min(95,Math.max(5,this.shift.x+(e.key==='ArrowRight'?10:-10))))
+    const dx=e.key==='ArrowRight'?10:e.key==='ArrowLeft'?-10:0
+    const dy=e.key==='ArrowDown'?8:e.key==='ArrowUp'?-8:0
+    this.walkTo(Math.min(95,Math.max(5,this.shift.x+dx)),null,Math.min(97,Math.max(69,this.shift.y+dy)))
   }
   action(action,el) {
     const s=this.shift
@@ -385,14 +387,14 @@ export default class HospitalGame {
         break
       case 'return': this.walkTo(49,()=>this.returnHall()); break
       case 'bay': if(s.floor===0)this.walkTo(50,()=>{this.bay=true;s.room=null;s.x=28;this.drawScene()}); break
-      case 'listen': {const p=s.beds.find(p=>p?.id===this.selected); if(p)say(caseFor(p).wish+' '+tools[caseFor(p).steps[p.step]]);break}
-      case 'tool': this.useTool(el); break
       case 'done-care': this.thanksUntil=0;closeModal();break
       case 'resume': this.resume();break
       case 'game-guide': this.routes.guide();break
       case 'leave':
-        modal('leave','<div class="modal-emblem">'+icon('home')+'</div><h2 id="dialog-title">Выйти из смены?</h2><p>В следующий раз смена начнётся в 08:00.</p><div class="dialog-actions">'+button('home','home','В меню')+button('resume','play','Продолжить','gold')+'</div>',()=>this.pause())
+      case 'leave-library':
+        modal('leave','<div class="modal-emblem">'+icon('home')+'</div><h2 id="dialog-title">Выйти из смены?</h2><p>В следующий раз смена начнётся в 08:00.</p><div class="dialog-actions">'+(action==='leave-library'?button('catalog','gamepad','Библиотека'):button('home','home','В меню'))+button('resume','play','Продолжить','gold')+'</div>',()=>this.pause())
         break
+      case 'catalog': location.assign('../../');break
       case 'home': this.routes.home();break
       case 'again': this.routes.replay();break
     }

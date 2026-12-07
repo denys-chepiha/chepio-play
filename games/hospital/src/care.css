@@ -1,0 +1,25 @@
+dialog[data-kind=care]{width:min(720px,calc(100vw - 22px));padding:16px 21px 13px}
+.visit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:44px;margin-bottom:12px}
+.visit-heading>div{display:flex;align-items:center;gap:8px;min-width:0}.visit-heading h2{margin:0;font-size:clamp(17px,2.1vw,30px);text-align:left}
+#bag-toggle{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);border-radius:8px;background:#ffda8b;box-shadow:0 3px #8e9169;min-height:44px;padding:5px 11px;font-weight:800}#bag-toggle b{font-size:13px}
+.bag-drawer{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;padding:6px;background:#b8cdb5;border:2px solid #79927b;border-radius:8px;margin-bottom:7px;touch-action:none}
+.bag-item{border:2px solid #607560;border-radius:6px;min-height:44px;min-width:0;display:grid;place-items:center;background:#fff3d4;padding:3px;box-shadow:0 2px #839275;touch-action:none}
+.bag-item .icon{width:clamp(24px,2.6vw,37px);height:clamp(24px,2.6vw,37px)}.bag-item[aria-pressed=true]{background:#ffd782;outline:2px solid #496953}.bag-item:disabled{opacity:.6}
+.visit-stage{display:flex;position:relative;align-items:flex-end;justify-content:center;height:min(43vh,380px);min-height:195px;border:2px solid #95ab91;border-radius:11px;overflow:hidden;background:linear-gradient(180deg,#c8e3cc 0,#e1efd5 69%,#d1ba8c 69%,#f3e5b9 70%,#e8d4a9 100%)}
+.visit-person{position:relative;height:90%;width:max-content;margin:0 11% 1.5% 0}
+.visit-actor{height:100%;width:auto;object-fit:contain;display:block}.body-target{position:absolute;transform:translate(-50%,-50%);width:clamp(42px,4.1vw,60px);height:clamp(42px,4.1vw,60px);border:3px dashed #bb6546;border-radius:50%;background:#ffe5a955;box-shadow:0 0 0 3px #fff3da89;touch-action:manipulation}
+.body-target.aim{border-color:#227563;background:#a5e3b685}.body-target.over{background:#ffde72cc;outline:4px solid #fff3c9}
+.want{position:absolute;left:96%;top:0;width:clamp(55px,7vw,87px);height:clamp(50px,6.5vw,81px);display:grid;place-items:center;border:3px solid var(--ink);border-radius:15px;background:#fffbea;box-shadow:0 3px #7f9d83;z-index:2}
+.want:after{content:"";position:absolute;left:3px;bottom:-9px;width:13px;height:13px;transform:skewY(-35deg);background:#fffbea;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink)}.want .icon{width:62%;height:62%}
+.visit-status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;font-size:14px;font-weight:800}.visit-status>span{display:flex;align-items:center;gap:6px}.visit-status .icon{width:20px;height:20px}.visit-clock{width:22%;flex:none}
+.drag-item{z-index:50;position:fixed;pointer-events:none;transform:translate(-50%,-75%);display:grid;place-items:center;width:57px;height:57px;border-radius:12px;background:#fff7dced;border:2px solid var(--ink);box-shadow:0 4px 11px #203b4955}.drag-item .icon{width:41px;height:41px}
+#treatment-fx{position:absolute;transform:translate(-50%,-50%);pointer-events:none}.effect-item{display:block;animation:place-tool 1.45s ease both}.effect-item .icon{width:40px;height:40px}
+[data-treatment=patch] .effect-item{animation:place-patch 1.7s ease both}.patch-liner{position:absolute;left:2px;top:7px;width:22px;height:9px;border-radius:3px;background:#fff9de;animation:peel 1.45s both}
+@keyframes place-tool{0%{translate:23px -22px;scale:1.2}45%{translate:0 0}65%{rotate:-7deg}100%{rotate:0deg}}
+@keyframes place-patch{0%{translate:30px -23px;rotate:-20deg;scale:1.4}48%{translate:0 0;rotate:4deg;scale:1.1}75%,100%{scale:.82;rotate:0deg}}
+@keyframes peel{0%,30%{opacity:0}40%{opacity:1}90%,100%{opacity:0;translate:-21px -16px;rotate:-50deg}}
+.drink-actor{display:none;position:absolute;inset:0 auto 0 50%;height:100%;aspect-ratio:168/240;transform:translateX(-50%);background:url('/games/hospital/art/drink.webp') var(--actor-col) 0/500% 300%}
+[data-treatment=water] .visit-actor{visibility:hidden}[data-treatment=water] .drink-actor{display:block;animation:sip 2.3s steps(1) both}
+@keyframes sip{0%{background-position-y:0}27%{background-position-y:50%}54%{background-position-y:100%}84%{background-position-y:50%}96%{background-position-y:0}}
+@media(max-width:640px){.bag-drawer{grid-template-columns:repeat(6,minmax(0,1fr))}.visit-heading{gap:4px}.visit-heading .care-tab{display:none}dialog[data-kind=care]{padding:12px}.visit-stage{height:min(40vh,285px)}#bag-toggle{padding:4px 7px}.visit-status{font-size:12px}}
+@media(max-height:520px) and (orientation:landscape){.visit-stage{height:37vh;min-height:100px}.visit-heading{margin-bottom:5px}.bag-item{min-height:36px}.bag-item .icon{width:24px;height:24px}.visit-status{padding-top:3px}}

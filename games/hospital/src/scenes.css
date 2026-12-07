@@ -6,9 +6,6 @@
 .day-track b {position:absolute;width:12px;height:12px;background:#ffca60;box-shadow:0 0 0 2px #ac813d;transform:translate(-50%,-50%);border-radius:3px}
 .game-world {background:#d1ddc2; container-type: size; }
 .scene-art {background-position:center;background-size:100% 100%;background-repeat:no-repeat}
-.hall .scene-art {background-image:url('/art/hall.webp')}
-.ward .scene-art {background-image:url('/art/ward.webp')}
-.bay .scene-art {background-image:url('/art/bay.webp')}
 .floor-trim {display:none}.hall .floor-trim {display:block;top:17%;height:2.4%;background:var(--floor-color);mix-blend-mode:multiply;opacity:.8}
 .unit-emblem{position:absolute;display:grid;place-items:center;left:48%;top:55%;width:5%;height:8%;background:var(--floor-color);border:2px solid #5b806b;border-radius:20%;box-shadow:0 2px #415d4e;pointer-events:none}
 .unit-emblem .icon{width:63%;height:70%}.ward .unit-emblem{left:47%;top:44%;width:6%;height:9%}
@@ -89,7 +86,7 @@ dialog[data-kind=care] {width:min(590px,calc(100vw - 28px));padding:20px clamp(1
 .award{background:#ffe1a0}.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.result-grid div{display:grid;justify-items:center;align-content:start;gap:4px;background:#eef0d7;border-radius:8px;padding:9px 4px}.result-grid b{font-size:25px}.result-grid small{font-size:12px;line-height:1.2}
 .transport-status{position:absolute;z-index:5;right:1.4%;bottom:2%;border:2px solid var(--ink);border-radius:7px;padding:5px 7px;background:#fff4dcec;display:flex;gap:5px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 2px #84977b}
 .transport-status strong{font-size:clamp(10px,1vw,15px)}.transport-status>.icon{width:21px;height:21px}
-.transfer-film{position:relative;width:clamp(90px,11vw,175px);height:clamp(40px,6vh,70px);overflow:hidden;border-radius:4px;background:#dee4c2 url('/art/bay.webp') center/cover no-repeat}
+.transfer-film{position:relative;width:100%;aspect-ratio:1.9;overflow:hidden;border-radius:5px;border:1px solid #6c866f;background:#dee4c2 url('/games/hospital/art/bay.webp') center/cover no-repeat}
 .film-cart,.film-car,.bay-ambulance,.moving-gurney{position:absolute;pointer-events:none;transform:translateX(-50%)}
 .film-cart{bottom:8%;width:28%;height:40%}.film-car{bottom:4%;height:73%;width:40%}.film-car .icon,.bay-ambulance .icon{width:100%;height:100%}
 .bay-ambulance{width:26%;height:32%;bottom:9%;z-index:4}

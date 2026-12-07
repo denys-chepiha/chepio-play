@@ -1,5 +1,5 @@
 // Domain
-import { cases, floors, wardsByCase } from './catalog.js'
+import { cases, careSite, floors, wardsByCase } from './catalog.js'
 
 export const SHIFT_SECONDS = 300
 const CAPACITY = floors.length * 4
@@ -12,6 +12,7 @@ export default class Shift {
     this.floor = 0
     this.room = null
     this.x = 50
+    this.y = 90
     this.helped = 0
     this.transferred = 0
     this.score = 0
@@ -79,11 +80,12 @@ export default class Shift {
     return true
   }
 
-  treat(id, tool) {
+  treat(id, tool, site) {
     const p = this.beds.find(p => p?.id === id)
     if (this.ended || !p || this.service || this.journey || p.floor !== this.floor || p.room !== this.room) return 'unavailable'
-    if (cases[p.condition].steps[p.step] !== tool) return 'retry'
-    this.service = { id, slot: p.slot, tool, left: 1.25, duration: 1.25 }
+    if (cases[p.condition].steps[p.step] !== tool || careSite(p)!==site) return 'retry'
+    const duration=tool==='water'?2.4:tool==='patch'?1.9:1.55
+    this.service = { id, slot: p.slot, tool, site, left: duration, duration }
     return 'applied'
   }
 
@@ -112,6 +114,7 @@ export default class Shift {
       if (this.journey.left <= 0) {
         this.floor = this.journey.target
         this.x = this.journey.mode === 'stairs' ? 72 : 27
+        this.y = 76
         this.journey = null
         this.events.push({ type: 'arrived' })
       }

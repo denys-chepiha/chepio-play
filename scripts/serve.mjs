@@ -35,5 +35,5 @@ createServer(async (req, res) => {
   }
 }).listen(port, '0.0.0.0', () => {
   const addresses = Object.values(networkInterfaces()).flat().filter(item => item && item.family === 'IPv4' && !item.internal)
-  for (const host of ['localhost', ...addresses.map(item => item.address)]) console.log('http://' + host + ':' + port + '/games/hospital/')
+  for (const host of ['localhost', ...addresses.map(item => item.address)]) console.log('http://' + host + ':' + port + '/')
 })

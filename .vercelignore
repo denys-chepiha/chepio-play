@@ -5,13 +5,14 @@
 !vite.config.mjs
 !vercel.json
 !index.html
+!platform/
+!platform/**
+!public/
+!public/**
 !games/
 !games/hospital/
 !games/hospital/index.html
-!games/hospital/worker.js
 !games/hospital/src/
 !games/hospital/src/**
-!games/hospital/public/
-!games/hospital/public/**
 !scripts/
 !scripts/buildCollection.mjs

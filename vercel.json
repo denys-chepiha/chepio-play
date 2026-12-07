@@ -6,7 +6,7 @@
   "trailingSlash": true,
   "headers": [
     {
-      "source": "/update/:path*",
+      "source": "/update/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     },
     {

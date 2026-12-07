@@ -3,16 +3,30 @@
 <head>
   <meta name="chepio-release" content="__CHEPIO_BUILD__">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#fcf7e9"><meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Chepio Play"><meta name="description" content="Библиотека игр Chepio Play. Посмотри демо и сыграй в Hospital.">
+  <meta name="theme-color" content="#faf7ec"><meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Chepio Play"><meta name="description" content="Библиотека игр Chepio Play. Выбери игру, посмотри кадры и начинай играть.">
   <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/play-192.png"><link rel="apple-touch-icon" href="/icons/play-180.png">
-  <link rel="preload" as="image" href="/games/hospital/art/courtyard.webp"><title>Chepio Play · Библиотека игр</title>
+  <title>Chepio Play · Библиотека игр</title>
 </head>
 <body class="library-page">
-  <header class="library-header"><div class="library-header-inner"><div class="platform-brand"><img src="/icons/play-192.png" alt=""><b>Chepio <em>Play</em></b></div><button id="install" class="lib-button quiet">На экран Домой</button></div></header>
-  <main class="library"><div class="shelf-heading"><h1>Библиотека игр</h1><span id="game-count"></span></div><section id="cards" aria-label="Игры"></section></main>
-  <dialog id="library-dialog"><button id="dismiss" class="lib-button close" aria-label="Закрыть">×</button><div id="library-dialog-body"></div></dialog>
+  <header class="library-header">
+    <div class="library-header-inner">
+      <div class="platform-brand"><img src="/icons/play-192.png" width="40" height="40" alt=""><b>Chepio <em>Play</em></b></div>
+      <button id="install" class="lib-button" type="button"><span class="install-plus" aria-hidden="true">+</span>На экран Домой</button>
+    </div>
+  </header>
+  <main class="library">
+    <div class="shelf-heading"><h1>Библиотека игр</h1><span id="game-count"></span></div>
+    <section id="cards" aria-label="Игры"></section>
+    <noscript>Включи JavaScript, чтобы выбрать игру.</noscript>
+  </main>
+  <dialog id="library-dialog" aria-labelledby="install-title">
+    <button id="dismiss" class="lib-button close" type="button" aria-label="Закрыть">×</button>
+    <img class="install-icon" src="/icons/play-192.png" width="56" height="56" alt="">
+    <h2 id="install-title">Chepio Play на экране Домой</h2>
+    <p>На iPad открой библиотеку в Safari, нажми «Поделиться» и выбери «На экран Домой». Включи «Открывать как веб-приложение», если появится этот пункт.</p>
+    <p>В других браузерах используй «Установить приложение» в меню браузера.</p>
+  </dialog>
   <div id="announcement" class="visually-hidden" aria-live="polite"></div>
-  <noscript><a href="./games/hospital/">Hospital</a> требует JavaScript для игры.</noscript>
   <script type="module" src="./platform/library.js"></script>
 </body></html>

@@ -4,7 +4,9 @@ Chepio Play is a collection of browser games. Its first game, **Hospital · Ма
 
 ## Open the library
 
-Open the site root to see the Chepio Play game library. Hover over the Hospital card, hold a finger on its picture, or press **Демо** to preview a walk through the hospital, a patient visit and the ambulance. **Об игре** opens a description. **Играть** opens Hospital at `/games/hospital/`.
+Open the site root to see the Chepio Play game library. Hover over Hospital to flip its card, tap the cover on a touchscreen, or activate **Об игре** with the keyboard. The back shows a description and four screenshots captured during a shift. Use the arrows, swipe across the picture, or pause the slideshow to look closer. **Играть** at the bottom of either face opens Hospital at `/games/hospital/`.
+
+The second card opens **Армагеддон · Линия прибоя**, a side-view belt-scrolling shooter. Launch a mission from the squad menu to hear the commander's briefing over the sea. Jump from the helicopter, swim ashore and destroy the radio tower so the allied fleet can land. Play solo, share a split screen with up to three teammates, or invite friends to an online room with a six-character code. The gallery shows the beach and two independent local cameras. [Mission, controls and hosting](docs/armageddon.md)
 
 Choose **Играть** in Hospital, name the doctor and choose a portrait. On later visits, choose an existing card, use its pencil to rename the doctor or create another. Profiles and scores persist in this browser on this origin.
 
@@ -39,8 +41,10 @@ The preview serves only `dist/`, defaults to port 4173, and prints the address t
 
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `platform/` | Library, game registry, previews, installation and root offline worker |
-| `games/hospital/` | Hospital entry, simulation, profiles, interactive care, UI and rules tests |
+| `index.html`, `platform/` | Library, shared game card, installation and root offline worker |
+| `Games/Hospital/` | Hospital entry, simulation, profiles, interactive care, UI and rules tests |
+| `Games/Hospital/game.js`, `Games/Hospital/previews/` | Card description, cover, facts and screenshots of the running game |
+| `Games/Armageddon/` | Island mission, fighter animations, library card, room server and tests |
 | `public/icons/`, `public/manifest.webmanifest` | Home Screen icon family and shared app identity |
 | `public/games/hospital/art/` | Department scenery, characters, animation sheets and transport art |
 | `scripts/buildCollection.mjs` | Generate a versioned offline pack from the finished library and games |
@@ -48,8 +52,12 @@ The preview serves only `dist/`, defaults to port 4173, and prints the address t
 | `docs/hospital.md` | Hospital floor plan, care catalogue and game rules |
 | `docs/decisions/` | Technical decisions and their consequences |
 
-Each game has its own route, assets and storage keys. To add a game, register its card and preview in `platform/games.js`, add its HTML entry to the Vite inputs, and place the game's static art under `public/games/<id>/`. The library provides one installation identity. Hospital uses standard DOM, CSS, Web Audio and Web Storage APIs.
+To announce a game, create `Games/<Name>/game.js` with its `name`, `subtitle`, `cover` and `description`. The card appears after the playable games and shows its cover on the back until screenshots are available. Add captures to the `screenshots` array following Hospital's example.
+
+Add `index.html` to the same folder when the game is ready to play. The library enables **Играть** and the build publishes the entry under its lowercase folder name, so `Games/Hospital/` opens at `/games/hospital/`. Assets can live with the game's modules. Use `public/games/<id>/` for files that need stable public URLs, such as Hospital's runtime art and audio. Each game owns its storage keys and shares the collection's installation.
 
 ## Hosting
 
 The Vercel project uses the repository root and serves `dist/` after `pnpm run build`. The output also works on a static HTTPS host mounted under a path prefix. The checked-in Vercel upload allowlist includes the build inputs. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build)
+
+The local development and preview servers both host Armageddon rooms. A static Vercel build needs the address of a running room Worker for online co-op. The separate Cloudflare build serves Armageddon and its rooms on one origin. [Armageddon hosting](docs/armageddon.md#hosting)

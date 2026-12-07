@@ -1,0 +1,48 @@
+<article class="library-card">
+  <div class="card-viewport">
+    <div class="card-rotor">
+      <div class="card-face card-front">
+        <button class="cover-stage" type="button" tabindex="-1">
+          <img class="cover-picture" alt="">
+          <img class="cover-character" alt="" hidden>
+        </button>
+        <div class="cover-notes">
+          <div class="game-heading">
+            <h2 class="game-title"></h2>
+            <p class="game-subtitle"></p>
+          </div>
+          <dl class="game-facts"></dl>
+        </div>
+      </div>
+      <section class="card-face card-back" aria-hidden="true" inert>
+        <div class="screenshot-stage">
+          <img class="screenshot" width="1152" height="720" alt="">
+        </div>
+        <div class="preview-notes">
+          <div>
+            <h2 class="preview-title"></h2>
+            <p class="game-description"></p>
+          </div>
+          <div class="gallery" role="group" aria-label="Управление показом">
+            <div class="slide-info" aria-live="off" aria-atomic="true">
+              <span class="slide-count"></span>
+              <span class="slide-title"></span>
+            </div>
+            <div class="gallery-controls">
+              <button class="gallery-button previous" type="button" aria-label="Предыдущий кадр"><span class="chevron" aria-hidden="true"></span></button>
+              <button class="gallery-button rotation" type="button" aria-label="Приостановить показ"><span aria-hidden="true"></span></button>
+              <button class="gallery-button next" type="button" aria-label="Следующий кадр"><span class="chevron" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer class="card-actions">
+    <button class="lib-button flip-toggle" type="button" aria-expanded="false">
+      <span class="flip-icon" aria-hidden="true"></span><span class="flip-label">Об игре</span>
+    </button>
+    <a class="lib-button launch" tabindex="0"><span class="play-icon" aria-hidden="true"></span>Играть</a>
+    <span class="development-status" hidden>В разработке</span>
+  </footer>
+</article>

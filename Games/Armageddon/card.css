@@ -1,0 +1,26 @@
+[data-game="armageddon"] .cover-notes {
+  background: linear-gradient(115deg, #25303a, #3e464c);
+}
+[data-game="armageddon"] .game-subtitle { color: #ffcf97 }
+[data-game="armageddon"] .cover-character {
+  left: 21%;
+  top: 12%;
+  bottom: auto;
+  width: 30%;
+  height: auto;
+  filter: none;
+}
+
+@container (min-width: 800px) {
+  [data-game="armageddon"] .game-title { font-size: 5.2cqi }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-game="armageddon"]:not(.flipped) .cover-stage .cover-character {
+    animation: armageddon-flyby 20s linear -7.5s infinite;
+  }
+}
+@keyframes armageddon-flyby {
+  from { transform: translate(-185%, 12%) scale(.78) rotate(-2deg) }
+  to { transform: translate(278%, -4%) scale(1.04) rotate(1deg) }
+}

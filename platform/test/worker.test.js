@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
+// Domain
+import { byteRange } from '../byteRange.js'
 
 const template = await readFile(new URL('../worker.js',import.meta.url),'utf8')
 const scope = 'https://chepio.test/collection/'
@@ -41,17 +43,20 @@ function browser() {
       addEventListener:(type,fn) => listeners.set(type,fn)
     }
     runInNewContext(template.replace('__LIBRARY_FILES__',JSON.stringify(files)).replace('__LIBRARY_REVISION__',revision),
-      {self,caches,URL,Request,Response,fetch:async () => new Response('network')})
+      {self,caches,URL,Request,Response,byteRange,fetch:async () => new Response('network')})
     return {
       lifecycle(type) {
         let task
         listeners.get(type)({waitUntil:promise => { task = promise }})
         return task
       },
-      async read(file,clientId,mode='same-origin') {
+      async response(file,clientId,mode='same-origin',headers={}) {
         let task
-        listeners.get('fetch')({request:{url:url(file),method:'GET',mode},clientId,respondWith:promise => { task = promise }})
-        return task ? (await task).text() : 'network'
+        listeners.get('fetch')({request:{url:url(file),method:'GET',mode,headers:new Headers(headers)},clientId,respondWith:promise => { task = promise }})
+        return task || new Response('network')
+      },
+      async read(file,clientId,mode) {
+        return (await this.response(file,clientId,mode)).text()
       },
       get activatedEarly() { return activatedEarly }
     }
@@ -96,4 +101,33 @@ test('an incomplete download cannot displace the installed playable pack',async 
   assert.equal(broken.activatedEarly,false)
   assert.ok(!(await caches.keys()).includes(pack('broken')))
   assert.equal(await playable.read('games/hospital/','','navigate'),'playable')
+})
+
+test('native audio can request the beginning, tail or remainder of an offline asset',async () => {
+  const {worker}=browser()
+  const sw=worker('abcdef')
+  await sw.lifecycle('install')
+  await sw.lifecycle('activate')
+  for(const [range,bytes,span] of [['0-1','ab','0-1'],['-2','ef','4-5'],['2-','cdef','2-5'],['3-12','def','3-5']]){
+    const reply=await sw.response('art.webp','','same-origin',{Range:'bytes='+range})
+    assert.equal(reply.status,206)
+    assert.equal(reply.headers.get('Content-Range'),'bytes '+span+'/6')
+    assert.equal(await reply.text(),bytes)
+  }
+  const missing=await sw.response('art.webp','','same-origin',{Range:'bytes=8-'})
+  assert.equal(missing.status,416)
+})
+
+test('a document cached through a directory redirect reopens as an offline navigation', async () => {
+  const { caches, worker } = browser()
+  const sw = worker('directory')
+  await sw.lifecycle('install')
+  const cache = await caches.open(pack('directory'))
+  await cache.put(url('games/hospital/index.html'), {
+    clone: () => ({ redirected: true, body: 'playable page', status: 200, statusText: 'OK', headers: { 'Content-Type': 'text/html' } })
+  })
+  const response = await sw.response('games/hospital/', '', 'navigate')
+  assert.equal(response.redirected, false)
+  assert.equal(response.headers.get('Content-Type'), 'text/html')
+  assert.equal(await response.text(), 'playable page')
 })

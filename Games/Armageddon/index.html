@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="chepio-release" content="__CHEPIO_BUILD__">
+  <meta name="theme-color" content="#101916">
+  <meta name="description" content="Высадись на острове Меридиан в одиночку или с отрядом до четырёх игроков.">
+  <link rel="icon" href="/icons/play-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Армагеддон · Линия прибоя · Chepio Play</title>
+</head>
+<body>
+  <svg class="icon-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 42 38"><path fill="currentColor" d="M1 34 19 3h7L8 34zm13 0 10-17 4 7-6 10zm15 0 4-7 5 7z"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7.5 7h9c2.4 0 3.5 2.8 4.3 6.9.9 4.1-1.6 5-4 2.5l-1.9-2H9l-1.9 2c-2.4 2.5-4.9 1.6-4-2.5C4 9.8 5 7 7.5 7Z"/><path d="M7.8 9.4v4m-2-2h4m5.4 0h.1m2.4-1.9h.1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 20v-3m5 3v-6m5 6V9m5 11V4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  </svg>
+  <div id="briefing">
+    <header class="mast"><div class="wrap mast-inner">
+      <a class="wordmark" href="../../" aria-label="Chepio Play — в библиотеку"><svg class="mark"><use href="#i-mark"/></svg><span>АРМАГЕДДОН</span></a>
+      <button class="quiet" id="controls"><svg><use href="#i-pad"/></svg>Управление</button>
+    </div></header>
+    <main>
+      <section class="coast" aria-labelledby="mission-title">
+        <div class="wrap coast-inner">
+          <div class="mission-tag"><span></span>МИССИЯ 01 <b>/</b> ОСТРОВ МЕРИДИАН</div>
+          <h1 id="mission-title">Линия<br>прибоя</h1>
+          <p>Уничтожьте радиовышку на Меридиане, чтобы союзные войска смогли высадиться на остров.</p>
+        </div>
+      </section>
+      <div class="wrap deployment">
+        <section class="fighters" aria-labelledby="fighters-title">
+          <h2 id="fighters-title">Выберите бойца</h2>
+          <div id="fighters" class="roster-grid" role="group" aria-labelledby="fighters-title"></div>
+          <div class="skill-note" aria-live="polite"><svg><use href="#i-target"/></svg><p><strong id="skill-name"></strong><span id="skill-description"></span></p></div>
+        </section>
+        <section class="launch-panel" aria-labelledby="launch-title">
+          <div class="panel-title"><h2 id="launch-title">Высадка</h2><span id="capacity"><svg><use href="#i-people"/></svg>1–4</span></div>
+          <div id="mode-tabs" class="mode-tabs" role="group" aria-label="Режим игры">
+            <button id="solo-tab" aria-pressed="true">Один</button><button id="local-tab" aria-pressed="false">Локально</button><button id="net-tab" aria-pressed="false">По сети</button>
+          </div>
+          <div id="solo-panel"><button id="solo-start" class="primary">Начать миссию<svg><use href="#i-arrow"/></svg></button></div>
+          <div id="local-panel" hidden>
+            <label for="local-count">Игроков за одним экраном</label>
+            <select id="local-count"><option value="2">Двое</option><option value="3">Трое</option><option value="4">Четверо</option></select>
+            <div id="local-squad"></div><p id="local-devices"></p>
+            <button id="local-start" class="primary">Начать вместе<svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <div id="net-panel" hidden>
+            <button id="create-room" class="primary">Создать комнату<svg><use href="#i-arrow"/></svg></button>
+            <form id="join-form"><label for="room-code">Войти по коду</label><div class="join-row"><input id="room-code" maxlength="6" placeholder="Код друга" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="secondary" id="join-room" type="submit">Войти</button></div></form>
+          </div>
+          <div id="room-panel" hidden>
+            <span class="field-label">Код для друзей</span>
+            <div class="code-row"><strong id="invite-code"></strong><button class="icon-button" id="copy-code" aria-label="Скопировать код"><svg><use href="#i-copy"/></svg></button></div>
+            <ul id="squad"></ul>
+            <button id="room-start" class="primary">Начать миссию<svg><use href="#i-arrow"/></svg></button>
+            <button id="leave-room" class="text-button">Покинуть комнату</button>
+          </div>
+          <p id="network-status" role="status" hidden></p>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap lobby-footer"><a href="../../"><svg><use href="#i-back"/></svg>Библиотека Chepio Play</a><span id="pad-status"></span></footer>
+  </div>
+  <main id="battle" hidden aria-label="Линия прибоя — игровое поле">
+    <canvas id="island" tabindex="0" aria-label="Остров Меридиан. Движение WASD, огонь мышью или F, снаряжение стрелками или 1–4, ползти C, укрытие E, прыжок пробел, способность Q."></canvas>
+    <section id="landing-ui" aria-label="Полёт и высадка на Меридиане" hidden>
+      <div class="film-caption"><span class="hud-kicker">ОСТРОВ МЕРИДИАН</span><strong>Высадка</strong></div>
+      <div id="flight-briefing" class="flight-briefing" hidden>
+        <figure class="flight-commander"><img src="./art/commander.webp" alt=""><figcaption>Командир</figcaption></figure>
+        <p class="flight-message" aria-live="polite" aria-atomic="true"></p>
+        <div class="flight-squad" role="group" aria-label="Бойцы отряда"></div>
+      </div>
+      <button id="skip-landing" class="secondary">Пропустить</button>
+    </section>
+    <div class="hud-top"><div class="objective"><div class="hud-kicker"><span class="led"></span>МИССИЯ 01 · ЛИНИЯ ПРИБОЯ</div><strong id="objective"></strong><small id="objective-detail"></small></div>
+      <button id="pause" class="icon-button" aria-label="Меню миссии"><svg><use href="#i-pause"/></svg></button></div>
+    <template id="loadout-template">
+      <div class="loadout" role="group" aria-label="Выбор оружия">
+        <button type="button" data-slot="rifle" aria-label="Вверх — автомат" title="↑ Автомат"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M2 9h6l2-2h10v2h9v2H18l-2 2 2 5h-3l-3-5h-2l-1 3H7l1-5-6 2z"/><path d="M13 5h4v2h-4z"/></svg></button>
+        <button type="button" data-slot="pulse" aria-label="Влево — импульсная граната" title="← Импульсная граната"><svg viewBox="0 0 32 22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M15 5V2h5l4 4 2 6M16 5h4"/><path d="M12 6h7l3 5-1 7-4 3-6-2-2-7z"/><path stroke="var(--slot-cut)" stroke-width="1.5" d="m11 12 9 2"/></svg></button>
+        <button type="button" data-slot="knife" aria-label="Вправо — нож" title="→ Нож"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="m3 17 7-5 3 3-7 6zm6-7 2-1 5 6-2 1zm4 0L29 2c-2 5-6 10-13 12z"/></svg></button>
+        <button type="button" data-slot="pistol" aria-label="Вниз — пистолет с глушителем" title="↓ Пистолет с глушителем"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M4 7h15v1h2V7h9v4h-9v-1h-3v2h-6l-3 7H5l2-9H4zm8 4-1 3h3l1-3z" fill-rule="evenodd"/></svg></button>
+      </div>
+    </template>
+    <div class="hud-bottom"><div class="kit-status"><div id="solo-loadout"></div><div class="vitals"><img id="hud-face" alt=""><div><div class="hud-kicker" id="hud-name"></div><strong id="health"></strong><div class="health-track"><i></i></div></div></div></div>
+      <div class="equipment"><span class="hud-kicker" id="weapon"></span><strong id="rounds"></strong><small id="ability"></small></div></div>
+    <div id="seat-hud" hidden></div>
+    <div id="near-hint" hidden></div>
+    <div id="touch-controls" aria-label="Сенсорное управление">
+      <div class="stick" id="move-stick" aria-label="Движение"><i></i></div>
+      <div class="touch-action"><button data-action="cover" aria-label="Укрытие">А</button><button data-action="jump" aria-label="Прыжок">B</button><button data-action="crawl" aria-label="Ползти или встать">C</button><button data-action="skill" aria-label="Способность">Q</button></div>
+      <div class="stick" id="aim-stick" aria-label="Прицел и огонь"><i></i></div>
+    </div>
+  </main>
+  <dialog id="dialog" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button class="icon-button" id="close-dialog" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div><div id="modal-content"></div></dialog>
+  <p id="announcement" class="visually-hidden" aria-live="polite"></p>
+  <noscript>Для игры включите JavaScript в браузере.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

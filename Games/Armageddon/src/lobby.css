@@ -1,0 +1,100 @@
+:root{color-scheme:dark;font-family:"Segoe UI",Arial,sans-serif;background:#101816;color:#f3f5ed;--muted:#a9b5ae;--line:#35443d;--lime:#d4ed88;--display:Bahnschrift,"Arial Narrow","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-width:280px}
+[hidden],.icon-bank{display:none!important}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button,input{font:inherit}
+button,a,input{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;color:inherit;line-height:1.2}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+a{color:inherit;text-decoration:none}
+h1,h2,p{margin:0}
+h2{font-family:var(--display);font-size:clamp(23px,2.1vw,30px);letter-spacing:-.045em;line-height:1.15}
+.wrap{width:min(1200px,calc(100% - clamp(32px,9vw,150px)));margin-inline:auto}
+.mast{background:#101816;border-bottom:1px solid #63706655}
+.mast-inner,.wordmark,.quiet,.panel-title,.lobby-footer,.lobby-footer a,.skill-note,.code-row,.primary,.join-row,.modal-head,#capacity{display:flex;align-items:center}
+.mast-inner,.panel-title,.code-row,.primary,.modal-head,.lobby-footer{justify-content:space-between}
+.mast-inner{min-height:60px}
+.wordmark{gap:10px;font:800 21px/1 var(--display);letter-spacing:.065em}
+.mark{width:36px;height:34px;color:var(--lime);stroke:none}
+.quiet,.text-button{background:none;border:0;color:#d4dcd4}
+.quiet{gap:8px;font-size:14px;min-height:44px}
+.quiet:hover,.text-button:hover,.lobby-footer a:hover{color:var(--lime)}
+.coast{position:relative;isolation:isolate;border-bottom:1px solid #718271;background:#304b44 url('../art/swim-in.webp') center 51% / cover no-repeat}
+.coast:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,19,17,.75),rgba(8,19,17,.24) 47%,transparent 73%),linear-gradient(0deg,#0d181971,transparent 30%)}
+.coast-inner{padding-block:clamp(26px,4.2vw,66px)}
+.mission-tag,.hud-kicker,.field-label,#capacity,.lobby-footer>span{font:650 11px/1.35 Consolas,"Courier New",monospace;letter-spacing:.095em}
+.mission-tag{display:flex;gap:12px;align-items:center;color:#e3eacb}
+.mission-tag span{background:var(--lime);height:3px;width:27px}
+.mission-tag b{font-weight:400;opacity:.6}
+h1{font:900 clamp(58px,6.6vw,102px)/.86 var(--display);letter-spacing:-.058em;text-transform:uppercase;margin:20px 0 17px;text-shadow:0 2px 18px #12201c33}
+.coast p{max-width:395px;color:#e1e9e1;font-size:clamp(15px,1.3vw,18px);line-height:1.4;text-wrap:pretty}
+.deployment{padding-block:clamp(24px,3vw,44px);display:grid;grid-template-columns:minmax(0,1fr) clamp(265px,25vw,335px);gap:clamp(24px,4vw,63px);align-items:start}
+.fighters h2{margin-bottom:16px}
+.roster-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fighter{isolation:isolate;position:relative;overflow:hidden;text-align:left;background:#1a2622;border:1px solid #425048;padding:0;aspect-ratio: .94;min-height:125px;max-height:225px}
+.fighter img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 25%;z-index:-2;filter:saturate(.75)}
+.fighter:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0a1213 0%,#0a1213bb 19%,transparent 59%);z-index:-1}
+.fighter:hover{border-color:#b4c3b4}
+.fighter[aria-pressed=true]{border:2px solid var(--fighter);box-shadow:0 0 0 1px #0f1815}
+.fighter[aria-pressed=true] img,.fighter:hover img{filter:none}
+.fighter-check{position:absolute;right:6px;top:6px;background:var(--fighter);width:20px;height:20px;display:grid;place-items:center;color:#13201c;visibility:hidden}
+.fighter-check svg{width:15px;height:15px;stroke-width:3}
+.fighter[aria-pressed=true] .fighter-check{visibility:visible}
+.fighter-label{position:absolute;bottom:10px;left:11px;right:4px}
+.fighter-label strong{display:block;font:750 clamp(20px,2vw,28px)/1.1 var(--display);letter-spacing:-.035em;color:#fff}
+.fighter-label small{font-size:12px;color:#d7dfdc}
+.skill-note{margin-top:14px;align-items:flex-start;gap:10px;min-height:38px}
+.skill-note svg{color:var(--fighter,var(--lime));width:19px;height:19px;margin-top:1px}
+.skill-note p{font-size:14px;line-height:1.5;color:var(--muted)}
+.skill-note strong{color:#eef2e9;margin-right:8px}
+.launch-panel{border:1px solid var(--line);border-top:2px solid #788978;background:#1a2520;padding:19px 20px}
+.panel-title{margin-bottom:15px}
+#capacity{color:#b5c3b7;gap:6px}
+#capacity svg{width:16px;height:16px}
+.mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:#101914;gap:2px;margin-bottom:12px}
+.mode-tabs button{font-size:13px;padding:4px 1px}
+#local-panel label,#local-devices{font-size:13px;line-height:1.45;color:#d0d9ce}
+#local-panel select{background:#101914;border:1px solid #53634f;color:#f1f3df;padding:5px 8px;font:inherit;min-height:36px}
+#local-count{display:block;width:100%;margin:5px 0 8px}
+#local-squad label{display:flex;justify-content:space-between;align-items:center;margin:4px 0;gap:8px}
+#local-squad select{flex:1}
+#local-devices{margin:8px 0 12px}
+.mode-tabs button,.secondary{border:1px solid transparent;background:transparent;color:var(--muted);font-weight:600;min-height:36px}
+.mode-tabs button[aria-pressed=true]{color:#f1f5ea;background:#35453a;border-color:#51634e}
+.primary,.secondary,.icon-button{border:1px solid var(--line)}
+.primary{width:100%;min-height:45px;padding:10px 15px;background:var(--lime);border-color:var(--lime);color:#182016;font-weight:720}
+.primary:hover:enabled{background:#e5f7ad}
+.primary svg{width:18px}
+.secondary,.icon-button{background:#26332c;color:#e5ebdf;padding:8px 13px}
+.secondary:hover:enabled,.icon-button:hover{background:#3a4b3e}
+.icon-button{width:42px;height:42px;display:grid;place-items:center;padding:0}
+#join-form{margin-top:18px}
+#join-form label,.field-label{display:block;margin-bottom:7px;color:#c5d0c3;font-size:13px}
+.join-row{gap:6px}
+input{width:100%;min-width:0;height:40px;padding:8px 10px;background:#0e1712;color:#fff;border:1px solid #4b5c50;border-radius:0;letter-spacing:.08em}
+input::placeholder{letter-spacing:normal;color:#a6b0a7}
+.code-row strong{font:700 29px/1 Consolas,monospace;letter-spacing:.1em;color:var(--lime);user-select:all}
+#squad{list-style:none;padding:0;margin:13px 0;font-size:14px}
+#squad li{border-top:1px solid var(--line);padding:6px 0}
+.text-button{display:block;margin:7px auto 0;padding:8px;font-size:13px}
+#network-status{font-size:14px;line-height:1.4;margin-top:12px;color:#e9dcb6}
+.lobby-footer{border-top:1px solid #304038;padding-block:12px 20px;gap:12px;color:var(--muted);font-size:12px}
+.lobby-footer a{gap:7px;min-height:30px}
+.lobby-footer a svg{width:15px}
+.lobby-footer>span{letter-spacing:.02em}
+dialog{color:inherit;background:#18241f;padding:24px;width:min(460px,calc(100% - 28px));border:1px solid #64755f;box-shadow:0 18px 95px #000b}
+dialog::backdrop{background:#06100dda}
+.modal-head{gap:12px;margin-bottom:18px}
+.modal-head h2{font-size:29px}
+.modal-copy{color:#c4cfc5;font-size:15px;line-height:1.5;margin:0 0 17px}
+.binding-list{margin:0 0 15px}
+.binding-list div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:35px;border-top:1px solid var(--line)}
+.binding-list dt{font-size:14px}
+.binding-list dd{margin:0;font:600 12px Consolas,monospace;color:var(--lime);text-align:right}
+.dialog-actions{display:grid;gap:9px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:1650px){.coast{background-position:center 55%}}
+@media(max-width:850px){.wrap{width:calc(100% - 40px)}.deployment{gap:20px;grid-template-columns:minmax(0,1fr) 230px}.launch-panel{padding:16px 14px}.roster-grid{gap:6px}.fighter{min-height:125px}.fighter-label{left:6px}.fighter-label small{font-size:11px}}
+@media(max-width:680px){.wrap{width:calc(100% - 32px)}.mast-inner{min-height:50px}.wordmark{font-size:17px}.mark{width:28px}.quiet{font-size:13px}.coast-inner{padding-block:28px}.coast{background-position:63% center}.coast p{max-width:300px}.deployment{grid-template-columns:1fr;gap:16px;padding-block:20px}.fighters h2{margin-bottom:11px}.fighter{aspect-ratio:.77;min-height:91px;max-height:178px}.fighter-label strong{font-size:clamp(16px,4.5vw,25px)}.fighter-label small{font-size:clamp(9px,2.7vw,12px)}.fighter-label{bottom:8px}.skill-note{margin-top:10px;min-height:24px}.launch-panel{padding:15px}.panel-title{margin-bottom:10px}.lobby-footer{align-items:flex-start;flex-wrap:wrap}.lobby-footer>span{align-self:center}.mission-tag{font-size:10px;gap:8px}}

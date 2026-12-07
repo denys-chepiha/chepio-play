@@ -53,6 +53,24 @@ self.addEventListener('activate', event => {
   })())
 })
 
+async function serveCached(request, response) {
+  // Static hosts can redirect explicit index.html downloads to directory URLs.
+  // A navigation with manual redirect mode can only accept an unredirected response.
+  if (request.mode === 'navigate' && response.redirected) {
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers: response.headers })
+  }
+  const range = request.headers.get('range')
+  if (!range) return response
+  const file = await response.blob()
+  const slice = byteRange(range,file.size)
+  if (!slice) return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+file.size}})
+  const {start,end} = slice
+  return new Response(file.slice(start,end+1),{status:206,headers:{
+    'Content-Type':file.type,'Content-Length':String(end-start+1),
+    'Content-Range':'bytes '+start+'-'+end+'/'+file.size,'Accept-Ranges':'bytes'
+  }})
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return
@@ -68,11 +86,11 @@ self.addEventListener('fetch', event => {
     const owner = !navigation && event.clientId && (await readSessions()).pages[event.clientId]
     if (owner) {
       const saved = await caches.match(key, { cacheName:owner })
-      if (saved) return saved
+      if (saved) return serveCached(req,saved)
     }
     if (assets.has(key)) {
       const saved = await caches.match(key, { cacheName })
-      if (saved) return saved
+      if (saved) return serveCached(req,saved)
     }
     return fetch(req)
   })())

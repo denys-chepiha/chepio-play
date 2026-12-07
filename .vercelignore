@@ -8,8 +8,8 @@
 !/platform
 !/update
 !/public
-!/games
+!/Games
 !/scripts
-/games/hospital/test
+/Games/*/test
 /platform/test
 /scripts/serve.mjs

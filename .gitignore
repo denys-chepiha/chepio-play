@@ -1,6 +1,8 @@
 node_modules/
 dist/
+dist-armageddon/
 .vite/
 .vercel/
+.wrangler/
 *.log
 .env*

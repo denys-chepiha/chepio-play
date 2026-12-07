@@ -9,7 +9,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && node scripts/buildCollection.mjs",
     "preview": "node scripts/serve.mjs",
-    "test": "node --test games/hospital/test/*.test.js"
+    "test": "node --test games/hospital/test/*.test.js platform/test/*.test.js"
   },
   "devDependencies": {
     "vite": "7.3.8"

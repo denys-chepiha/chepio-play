@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fcf7e9"><title>Обновление · Chepio Play</title>
+  <link rel="icon" href="/icons/play-192.png">
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#fcf7e9;color:#24483f;font:18px/1.45 system-ui,sans-serif}
+    main{max-width:28rem;padding:1.75rem;text-align:center}img{border-radius:1rem}h1{font-size:1.6rem;line-height:1.15}
+    button,a{display:inline-block;margin:.35rem;padding:.65rem 1rem;border-radius:.6rem;font:inherit}button{border:2px solid #24483f;background:#ffce6d;color:#24483f}a{color:#265a4e}
+  </style>
+</head>
+<body>
+  <main><img src="/icons/play-192.png" width="72" height="72" alt="Chepio Play">
+    <h1 id="status" role="status">Обновляем Chepio Play…</h1>
+    <div id="actions" hidden><button type="button" id="retry">Повторить</button><a id="open" href="../">Открыть сохранённую игру</a></div>
+    <noscript><a href="../games/hospital/">Открыть Hospital</a></noscript>
+  </main>
+  <script type="module" src="../platform/update.js"></script>
+</body>
+</html>

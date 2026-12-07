@@ -36,6 +36,7 @@ function home() {
   game?.destroy()
   game = null
   closeModal()
+  if (refreshAtMenu()) return
   const doctor = currentProfile()
   byId('shell').className = 'home-shell'
   byId('top-hud').innerHTML = ''
@@ -151,6 +152,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && game && !byId('dialog').open) { e.preventDefault(); game.pause() }
   else if (game && !byId('dialog').open) game.keyboard(e)
 })
+const refreshAtMenu = registerOffline('../../',() => !game && !byId('dialog').open)
+byId('dialog').addEventListener('close',refreshAtMenu)
 updateSound()
 home()
-registerOffline('../../')

@@ -6,8 +6,10 @@
 !/vercel.json
 !/index.html
 !/platform
+!/update
 !/public
 !/games
 !/scripts
 /games/hospital/test
+/platform/test
 /scripts/serve.mjs

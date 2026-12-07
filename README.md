@@ -14,6 +14,8 @@ Each completed request earns ten points. Five minutes of play cover the shift fr
 
 To install on an 11-inch iPad, open the library in Safari and select **Share → Add to Home Screen**. Enable **Open as Web App** when offered. The Chepio Play icon launches the library in its own window. After its first online download completes, the library, preview and game work offline. Inside Hospital, the expand button requests fullscreen where the browser supports it. [Apple's iPad guide](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados)
 
+The app checks for updates on launch and when it returns to the foreground. An open shift or profile form keeps its current version until the player returns to the menu. If an earlier installation keeps showing the old inventory, open the update link while online. It checks the published revision and opens Hospital on the same origin with the saved doctors. [Update and open Hospital](https://chepio-play.vercel.app/update/#hospital)
+
 ## Run locally
 
 Use Node.js 22.13 or later and pnpm 11.25.0. From the repository root, run the following commands.

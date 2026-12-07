@@ -1,0 +1,17 @@
+{
+  "name": "chepio-play",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build && node scripts/buildCollection.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "node --test games/hospital/test/*.test.js"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}

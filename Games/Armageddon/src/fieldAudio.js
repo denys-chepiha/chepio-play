@@ -2,8 +2,10 @@
 import { DROP_DURATION, clamp, dropTime, dropX, flightX, landingClock } from './island.js'
 
 const RATE = 24000, TAU = Math.PI * 2
-const durations = { surf: 7.2, rotor: TAU / 14 * 10, rifle: .32, pistol: .19, step: .15, crawl: .20,
+const durations = { surf: 7.2, rotor: TAU / 14 * 10, rifle: .32, mp5: .16, pistol: .19, step: .15, crawl: .20,
   splash: .42, pulse: .48, swipe: .19, grab: .22, down: .22, skill: .28 }
+const gunSounds = { rifle: 'mp5', pistol: 'pistol', guardRifle: 'rifle' }
+const gunLevels = { mp5: .65, pistol: .53, rifle: .94 }
 let ctx, master, bank, muted = false, lastEvent = 0, lastFilm = -1, audible = false
 const loops = new Map(), feet = new Map(), oneShots = new Set()
 
@@ -28,9 +30,12 @@ export function makeSample(name) {
     } else if (name === 'rifle') {
       const crack = Math.exp(-t*82), body = Math.exp(-t*23), echo = t>.073 ? Math.exp(-(t-.073)*34) : 0
       sample = crack*(white*.57+mid*.9) + body*(.59*Math.sin(TAU*(106*t-88*t*t)) + slow*.8) + echo*(mid*.53+white*.12)
+    } else if (name === 'mp5') {
+      const puff = Math.exp(-t*52), action = t > .032 ? Math.exp(-145*(t-.032)) : 0
+      sample = puff*(.61*Math.sin(TAU*(158*t-370*t*t)) + 1.12*mid + .54*slow) + action*(.39*mid + .056*white)
     } else if (name === 'pistol') {
       const puff = Math.exp(-t*40), bolt = t>.048 ? Math.exp(-(t-.048)*135) : 0
-      sample = puff*(.42*Math.sin(TAU*(138*t-205*t*t)) + .77*slow + .18*mid) + bolt*(.12*white+.23*mid)
+      sample = puff*(.42*Math.sin(TAU*(126*t-205*t*t)) + .77*slow + .18*mid) + bolt*(.065*white+.23*mid)
     } else if (name === 'step' || name === 'crawl') {
       const sole = Math.sin(Math.PI*u)**2, grit = (.5+.5*Math.sin(t*143+.8*Math.sin(t*97)))**2
       sample = sole*(.11*Math.sin(TAU*(63*t-65*t*t)) + slow*.65 + mid*(.13+.28*grit)) * (name==='crawl' ? .61 : 1)
@@ -172,10 +177,11 @@ export function soundField(state, ids, running) {
     lastEvent=e.id
     if (t-e.at>.38) continue
     const shot=Number.isFinite(e.fromX)
-    const name=shot ? (e.quiet ? 'pistol':'rifle') : ['pulse','skill','swipe','grab','down'].includes(e.kind) ? e.kind : null
+    const weapon = e.weapon ?? (e.quiet ? 'pistol' : e.owner?.startsWith('guard') ? 'guardRifle' : 'rifle')
+    const name = shot ? gunSounds[weapon] : ['pulse','skill','swipe','grab','down'].includes(e.kind) ? e.kind : null
     if (!name) continue
     const [v,pan]=gainAt(e.fromX??e.x,e.fromY??e.y)
-    const level = name === 'rifle' ? .94 : name === 'pistol' ? .53 : .46
+    const level = gunLevels[name] ?? .46
     voice(name, v * level, pan, false, 0, .98 + (e.id % 5) * .011)
   }
 }

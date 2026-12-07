@@ -6,8 +6,8 @@ const surfaceTextures = new WeakMap()
 export function featheredSurface(image) {
   if (surfaceTextures.has(image)) return surfaceTextures.get(image)
   const texture = document.createElement('canvas')
-  texture.width = image.naturalWidth
-  texture.height = image.naturalHeight
+  texture.width = image.naturalWidth || image.width
+  texture.height = image.naturalHeight || image.height
   const ctx = texture.getContext('2d')
   ctx.drawImage(image, 0, 0)
   const mask = ctx.createLinearGradient(0, 0, 0, texture.height * SURFACE_FADE)

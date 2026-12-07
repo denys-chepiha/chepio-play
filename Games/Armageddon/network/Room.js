@@ -95,7 +95,7 @@ export default class Room {
       if (m.seq !== undefined) {
         if (m.round !== this.round || !Number.isSafeInteger(m.seq) || m.seq <= member.inputSeq) return
         member.inputSeq = m.seq
-        member.firePressed ||= input.fire && !member.input.fire
+        if (input.fire && !member.input.fire && !member.firePressed) member.firePressed = input
       }
       for (const action of ACTIONS) input[action] ||= member.input[action]
       input.equip ??= member.input.equip
@@ -115,7 +115,10 @@ export default class Room {
         member.input = { ...neutralInput(), angle: member.input.angle }
         member.firePressed = false
       }
-      inputs[member.id] = member.firePressed ? { ...member.input, fire: true } : member.input
+      const press = member.firePressed
+      inputs[member.id] = press && !member.input.fire
+        ? { ...member.input, fire: true, angle: press.angle, reach: press.reach, headTarget: press.headTarget }
+        : member.input
     }
     stepMission(this.state, inputs)
     for (const member of this.members.values()) {

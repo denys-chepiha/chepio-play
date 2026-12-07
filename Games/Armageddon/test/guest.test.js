@@ -36,6 +36,33 @@ test('a guest moves, turns and shows recoil on the first frame and sends a short
   assert.ok(packets.at(-1).seq > packets.at(-2).seq)
 })
 
+test('a guest and its room both reject rear fire on the move and fire after turning in place', t => {
+  const room = new Room('ABCDEF')
+  t.after(() => room.close())
+  for (const { fighter } of roster) room.join({ addEventListener() {}, send() {}, close() {} }, fighter)
+  const [host, member] = [...room.members.values()]
+  room.receive(host, JSON.stringify({ type: 'start' }))
+  const guest = new GuestSession(member.id, room.round, packet => room.receive(member, JSON.stringify(packet)))
+  guest.receive(structuredClone(room.state), undefined, 0)
+  const confirmed = room.state.players[1]
+  for (let tick = 1; tick <= 15; tick++) {
+    const now = tick * STEP * 1000
+    const moving = tick <= 8
+    guest.frame(input({ mx: Number(moving), angle: Math.PI, fire: true }), STEP, now)
+    room.tick()
+    close(guest.displayed.angle, confirmed.angle)
+    assert.equal(guest.displayed.ammo, confirmed.ammo)
+    if (moving || confirmed.pivoting) {
+      assert.equal(confirmed.ammo, MAGAZINE)
+      assert.equal(room.state.shots, 0)
+    }
+    guest.receive(structuredClone(room.state), member.ack, now)
+  }
+  assert.equal(confirmed.ammo, MAGAZINE - 1)
+  assert.equal(room.state.shots, 1)
+  assert.equal(room.state.events.find(e => e.owner === member.id).facing, Math.PI)
+})
+
 test('a delayed cover acknowledgement preserves a pending vault and a confirmed vault only runs once', () => {
   const state = createMission(roster), packets = [], guest = new GuestSession('guest', 1, p => packets.push(p))
   guest.receive(structuredClone(state), undefined, 0)

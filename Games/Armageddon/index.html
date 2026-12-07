@@ -73,7 +73,7 @@
     <footer class="wrap lobby-footer"><a href="../../"><svg><use href="#i-back"/></svg>Библиотека Chepio Play</a><span id="pad-status"></span></footer>
   </div>
   <main id="battle" hidden aria-label="Линия прибоя — игровое поле">
-    <canvas id="island" tabindex="0" aria-label="Остров Меридиан. Движение WASD, огонь мышью или F, снаряжение стрелками или 1–4, ползти C, укрытие E, прыжок пробел, способность Q."></canvas>
+    <canvas id="island" tabindex="0" aria-label="Остров Меридиан. Движение WASD, огонь мышью или F, снаряжение стрелками или 1–4, ползти C, укрытие или лестница E, прыжок пробел, способность Q."></canvas>
     <section id="landing-ui" aria-label="Полёт и высадка на Меридиане" hidden>
       <div class="film-caption"><span class="hud-kicker">ОСТРОВ МЕРИДИАН</span><strong>Высадка</strong></div>
       <div id="flight-briefing" class="flight-briefing" hidden>
@@ -87,7 +87,7 @@
       <button id="pause" class="icon-button" aria-label="Меню миссии"><svg><use href="#i-pause"/></svg></button></div>
     <template id="loadout-template">
       <div class="loadout" role="group" aria-label="Выбор оружия">
-        <button type="button" data-slot="rifle" aria-label="Вверх — автомат" title="↑ Автомат"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M2 9h6l2-2h10v2h9v2H18l-2 2 2 5h-3l-3-5h-2l-1 3H7l1-5-6 2z"/><path d="M13 5h4v2h-4z"/></svg></button>
+        <button type="button" data-slot="rifle" aria-label="Вверх — МП5 с глушителем" title="↑ МП5 с глушителем"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M2 9h6l2-2h9v1h3v-1h8v4h-8v-1h-3l-3 2 2 5-2 1-3-6h-2l-1 4H7l1-6-6 2z"/><path d="M13 5h4v2h-4z"/></svg></button>
         <button type="button" data-slot="pulse" aria-label="Влево — импульсная граната" title="← Импульсная граната"><svg viewBox="0 0 32 22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M15 5V2h5l4 4 2 6M16 5h4"/><path d="M12 6h7l3 5-1 7-4 3-6-2-2-7z"/><path stroke="var(--slot-cut)" stroke-width="1.5" d="m11 12 9 2"/></svg></button>
         <button type="button" data-slot="knife" aria-label="Вправо — нож" title="→ Нож"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="m3 17 7-5 3 3-7 6zm6-7 2-1 5 6-2 1zm4 0L29 2c-2 5-6 10-13 12z"/></svg></button>
         <button type="button" data-slot="pistol" aria-label="Вниз — пистолет с глушителем" title="↓ Пистолет с глушителем"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M4 7h15v1h2V7h9v4h-9v-1h-3v2h-6l-3 7H5l2-9H4zm8 4-1 3h3l1-3z" fill-rule="evenodd"/></svg></button>
@@ -99,7 +99,7 @@
     <div id="near-hint" hidden></div>
     <div id="touch-controls" aria-label="Сенсорное управление">
       <div class="stick" id="move-stick" aria-label="Движение"><i></i></div>
-      <div class="touch-action"><button data-action="cover" aria-label="Укрытие">А</button><button data-action="jump" aria-label="Прыжок">B</button><button data-action="crawl" aria-label="Ползти или встать">C</button><button data-action="skill" aria-label="Способность">Q</button></div>
+      <div class="touch-action"><button data-action="cover" aria-label="Укрытие или лестница вышки">А</button><button data-action="jump" aria-label="Прыжок">B</button><button data-action="crawl" aria-label="Ползти или встать">C</button><button data-action="skill" aria-label="Способность">Q</button></div>
       <div class="stick" id="aim-stick" aria-label="Прицел и огонь"><i></i></div>
     </div>
   </main>

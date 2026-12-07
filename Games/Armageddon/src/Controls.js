@@ -1,5 +1,7 @@
 // Domain
 import { neutralInput } from './mission.js'
+// Consts
+import { AIM_RANGE } from './island.js'
 
 const keyActions = { KeyE: 'cover', Space: 'jump', KeyQ: 'skill', KeyR: 'reload', KeyY: 'swap', KeyC: 'crawl' }
 const secondActions = { Slash: 'cover', ShiftRight: 'jump', KeyP: 'skill', KeyO: 'reload', KeyU: 'swap', ShiftLeft: 'crawl', Numpad5: 'crawl' }
@@ -107,6 +109,7 @@ export default class Controls {
 
   reset() {
     this.keys.clear()
+    this.headTargets = Array(4).fill(null)
     this.equip.fill(null)
     for (const actions of this.actions) actions.clear()
     this.firing = false; this.mousePressed = false; this.mouse = null
@@ -218,17 +221,25 @@ export default class Controls {
     result.my = left.y + touch.move.y + (first ? k('KeyS')-k('KeyW') : second ? arrowsY : 0)
     const dirX = second || this.seats === 1 ? k('KeyL')-k('KeyJ') : 0
     const dirY = second || this.seats === 1 ? k('KeyK')-k('KeyI') : 0
-    const point = first && this.mouse && view.worldPoint(this.mouse.x, this.mouse.y, seat)
+    const point = first && this.mouse && view.worldPoint(this.mouse.x, this.mouse.y, seat, player.lift)
     let angle = this.angles[seat]
     if (point) {
       angle = Math.atan2(point.y - player.y, point.x - player.x)
-      result.reach = Math.max(1, Math.min(610, Math.hypot(point.x - player.x, point.y - player.y)))
-    } else if (result.mx || result.my) angle = Math.atan2(result.my,result.mx)
+      this.headTargets[seat] = point.headTarget
+      result.reach = Math.max(1, Math.min(AIM_RANGE, Math.hypot(point.x - player.x, point.y - player.y)))
+    } else if (result.mx || result.my) {
+      angle = Math.atan2(result.my,result.mx)
+      this.headTargets[seat] = null
+    }
     for (const aim of [{ x: dirX,y: dirY },right,touch.aim]) if (aim.x || aim.y) {
-      angle = view.stickAngle(aim.x,aim.y,seat); result.reach = 610
+      const direction = view.stickAim(aim.x, aim.y, seat, player)
+      angle = direction.angle
+      this.headTargets[seat] = direction.headTarget
+      result.reach = AIM_RANGE
       if (first) this.mouse = null
     }
     result.angle = this.angles[seat] = angle
+    result.headTarget = this.headTargets[seat] ?? null
     result.fire = down(pad,7) || Math.hypot(touch.aim.x,touch.aim.y)>.3 || (first && (Boolean(point && (this.firing || this.mousePressed)) || this.keys.has('KeyF')))
       || (second && (this.keys.has('Enter') || this.keys.has('Numpad0')))
     for (const action of this.actions[seat]) result[action] = true

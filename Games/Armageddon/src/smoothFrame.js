@@ -10,6 +10,7 @@ function positions(oldList, list, t, local) {
     if (!old) return body
     const turn = Math.atan2(Math.sin(body.angle - old.angle), Math.cos(body.angle - old.angle))
     const next = { ...body, x: between(old.x, body.x, t), y: between(old.y, body.y, t), angle: old.angle + turn * t }
+    if (old.lift !== body.lift) next.lift = between(old.lift || 0, body.lift || 0, t)
     if (old.jump && body.jump) next.jump = { ...body.jump, progress: between(old.jump.progress, body.jump.progress, t) }
     if (old.grab && body.grab && old.grab.target === body.grab.target) {
       next.grab = { ...body.grab, left: between(old.grab.left, body.grab.left, t) }

@@ -2,6 +2,8 @@
 
 **Status** Implemented locally on 2026-12-07.
 
+The independent body and hand bearings described below were superseded on 2026-12-07. [Forward aiming](0006-armageddon-forward-aim.md)
+
 ## Decision
 
 The island retains its two ground coordinates for movement, hits, cover and revives. Each viewport follows one fighter horizontally and projects depth onto a narrower band of the screen. The feet anchor each upright sprite. The renderer sorts scenery and figures by their ground depth. Pointer aim inverts the projection at chest height.

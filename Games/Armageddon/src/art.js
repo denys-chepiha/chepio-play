@@ -14,7 +14,8 @@ import bags from '../art/sandbags.webp'
 import crate from '../art/supply.webp'
 import wall from '../art/barrier.webp'
 import tower from '../art/watchtower.webp'
+import jungle from '../art/jungle.webp'
 import transport from '../art/transport.webp'
 
 export const portraits = { amber, reef, spark, pulse }
-export const fieldArt = { bay, sand, water, flightLayers, swimmers, station, fighterTurns, bags, crate, wall, tower, transport }
+export const fieldArt = { bay, sand, water, flightLayers, swimmers, station, fighterTurns, bags, crate, wall, tower, jungle, transport }

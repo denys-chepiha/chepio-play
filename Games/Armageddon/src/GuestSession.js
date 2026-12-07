@@ -58,7 +58,7 @@ export default class GuestSession {
       for (const sample of this.partial) stepFighter(base, sample.input, sample.dt)
       this.offsetX += this.player.x - base.x
       this.offsetY += this.player.y - base.y
-      if (base.cover || base.jump || this.player.cover || this.player.jump || Math.hypot(this.offsetX, this.offsetY) > 36) {
+      if (base.cover || base.jump || base.tower != null || this.player.cover || this.player.jump || this.player.tower != null || Math.hypot(this.offsetX, this.offsetY) > 36) {
         this.offsetX = 0; this.offsetY = 0
       }
     }
@@ -73,7 +73,7 @@ export default class GuestSession {
   needsPacket(input) {
     const last = this.lastSent
     return !last || this.seq - last.seq >= HEARTBEAT_TICKS || Boolean(input.equip) || ACTIONS.some(key => input[key])
-      || input.fire !== last.fire || input.mx !== last.mx || input.my !== last.my
+      || input.fire !== last.fire || input.mx !== last.mx || input.my !== last.my || input.headTarget !== last.headTarget
       || Math.abs(input.angle - last.angle) > .01 || Math.abs(input.reach - last.reach) > 2
   }
 
@@ -88,6 +88,8 @@ export default class GuestSession {
 
   finishTick(sample) {
     const command = { ...sample, equip: this.equip }
+    const press = !sample.fire && this.partial.find(part => part.input.fire)?.input
+    if (press) Object.assign(command, { angle: press.angle, reach: press.reach, headTarget: press.headTarget })
     for (const key of this.pressed) command[key] = true
     this.seq++
     const sent = this.needsPacket(command)
@@ -122,7 +124,7 @@ export default class GuestSession {
     this.offsetX *= decay; this.offsetY *= decay
     if (Math.abs(this.offsetX) + Math.abs(this.offsetY) < .01) {
       this.offsetX = 0; this.offsetY = 0
-    } else if (!pose.cover && !pose.jump && freeAt(pose.x + this.offsetX, pose.y + this.offsetY)) {
+    } else if (!pose.cover && !pose.jump && pose.tower == null && freeAt(pose.x + this.offsetX, pose.y + this.offsetY)) {
       pose.x += this.offsetX; pose.y += this.offsetY
     }
     this.displayed = pose

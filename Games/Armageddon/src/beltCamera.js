@@ -1,11 +1,11 @@
 // Consts
-import { FIELD, clamp } from './island.js'
+import { COVER_HEIGHTS, DECK_HEIGHT, FIELD, clamp } from './island.js'
 
 export const chestHeight = 52
+export const guardHeadHeight = 74
 const depthSpan = FIELD.bottom - FIELD.top
 export const actorScale = y => .75 + .48 * (y - FIELD.top) / depthSpan
-const heights = { wall: 51, bags: 31, crate: 43, tower: 147, station: 92, cabinet: 53, mast: 132 }
-export const coverHeight = r => heights[r.kind] * actorScale(r.y + r.h)
+export const coverHeight = r => COVER_HEIGHTS[r.kind] * actorScale(r.y + r.h)
 
 export function viewports(count, width, height) {
   if (count === 1) return [{ x: 0, y: 0, w: width, h: height }]
@@ -30,14 +30,19 @@ export function floorY(camera, y) {
   return camera.far + (y - FIELD.top) / depthSpan * camera.band
 }
 
-// Aim on the same upright figure plane used to draw torsos and tracers.
-export function worldAim(camera, screenX, screenY) {
+export function feetY(camera, body) {
+  return floorY(camera, body.y) - (body.lift || 0) * DECK_HEIGHT * actorScale(body.y)
+}
+
+// Aim on the same upright figure plane used to draw torsos and sights.
+export function worldAim(camera, screenX, screenY, lift = 0) {
   const { rect, scale, left, far, band } = camera
-  const depth = ((screenY - rect.y) / scale - far + .75 * chestHeight) / (band - .48 * chestHeight)
+  const height = chestHeight + lift * DECK_HEIGHT
+  const depth = ((screenY - rect.y) / scale - far + .75 * height) / (band - .48 * height)
   return { x: left + (screenX - rect.x) / scale, y: FIELD.top + depth * depthSpan }
 }
 
-export function aimAngle(camera, dx, dy) {
-  const verticalScale = (camera.band - .48 * chestHeight) / depthSpan
+export function aimAngle(camera, dx, dy, lift = 0) {
+  const verticalScale = (camera.band - .48 * (chestHeight + lift * DECK_HEIGHT)) / depthSpan
   return Math.atan2(dy / verticalScale, dx)
 }

@@ -1,5 +1,5 @@
 // Consts
-import { GRAB_DURATION, clamp } from './island.js'
+import { GRAB_DURATION, SEATED_DROP, clamp } from './island.js'
 
 export const STRIDE_FRAMES = 64
 const circle = Math.PI * 2
@@ -29,6 +29,8 @@ const strides = Array.from({ length: STRIDE_FRAMES }, (_, frame) => stridePose(f
 
 export function animationPose(p, gait, cover) {
   if (p.hp <= 0) return { clip: 'down', frame: 0 }
+  if (p.climbing) return { clip: 'climb', frame: Math.floor(p.lift * 48) }
+  if (p.idle === 'seated' && !p.heldBy) return { clip: 'seated', frame: 0 }
   if (p.jump) return { clip: 'vault', frame: Math.min(23, Math.floor(p.jump.progress * 24)) }
   if (p.grab) return { clip: 'grab', frame: Math.floor((1 - p.grab.left / GRAB_DURATION) * 31) }
   if (p.prone) return { clip: 'crawl', frame: Math.floor(gait) % STRIDE_FRAMES }
@@ -42,18 +44,12 @@ export function reloadPose(p) {
   return p.reloadTime > 0 ? Math.sin(Math.PI * clamp(1 - p.reloadTime / duration, 0, 1)) : 0
 }
 
-export function stepMotion(previous, p, dt, reduced) {
-  const m = previous || { x: p.x, y: p.y, heading: p.angle, travel: p.angle, gait: 0, cover: 0 }
+export function stepMotion(previous, p, dt) {
+  const m = previous || { x: p.x, y: p.y, travel: p.angle, gait: 0, cover: 0 }
   const dx = p.x - m.x, dy = p.y - m.y, distance = Math.hypot(dx, dy)
   if (p.moving && distance > .001) {
     m.travel = Math.atan2(dy, dx)
     m.gait = (m.gait + Math.min(22, distance) * STRIDE_FRAMES / 84.8) % STRIDE_FRAMES
-  }
-  let target = p.moving ? m.travel : p.angle
-  if (p.jump) target = Math.atan2(p.jump.y - p.jump.fromY, p.jump.x - p.jump.fromX)
-  if (p.hp > 0) {
-    const turn = Math.atan2(Math.sin(target - m.heading), Math.cos(target - m.heading))
-    m.heading += reduced ? turn : clamp(turn, -dt * 20, dt * 20)
   }
   m.x = p.x; m.y = p.y
   m.cover += ((p.cover ? 1 : 0) - m.cover) * (1 - Math.exp(-dt * 18))
@@ -69,9 +65,18 @@ export function torsoView(angle) {
 export function fieldPose(p, gait, cover, time) {
   const { clip, frame } = animationPose(p, gait, cover)
   const breath = Math.sin(time * 2.8 + (p.index || 0)) * .65
-  const pose = { legs: [[8, 0, 6, 17], [-8, 0, -2, 17]], hip: 32 + breath,
+  const pose = { clip, legs: [[8, 0, 6, 17], [-8, 0, -2, 17]], hip: 32 + breath,
     waist: 0, sway: 0, lean: 2, chest: 30, head: 21, headLean: 0, spread: 1 }
   if (clip === 'stride') Object.assign(pose, strides[frame])
+  if (clip === 'seated') {
+    pose.hip -= SEATED_DROP
+    pose.lean = 4
+    pose.legs = [[16, 0, 15, 17], [9, 0, 12, 16]]
+  }
+  if (clip === 'climb') {
+    const rung = Math.sin(p.lift * Math.PI * 8)
+    pose.legs = [[3, 5 + 5*rung, 8, 18 + 5*rung], [3, 5 - 5*rung, 8, 18 - 5*rung]]
+  }
   if (clip === 'cover') {
     pose.hip -= 12 * cover; pose.chest -= 4 * cover; pose.lean += 6 * cover
     pose.legs = [[10, 0, 7 + 11 * cover, 17], [-9, 0, 3 + 9 * cover, 12]]

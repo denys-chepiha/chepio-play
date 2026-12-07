@@ -1,10 +1,11 @@
 // Components
 import { polygon } from './fighterAnimation.js'
+import { jungleEdge, jungleSprite } from './jungleScenery.js'
 import { featheredSurface, SURFACE_FADE, waterSurface } from './sea.js'
 // Domain
-import { actorScale, coverHeight, floorY } from './beltCamera.js'
+import { actorScale, coverHeight, feetY, floorY } from './beltCamera.js'
 // Consts
-import { FIELD, RELAY } from './island.js'
+import { FIELD, RELAY, SHORE_POST, ladderFoot } from './island.js'
 
 export function oval(c, x, y, rx, ry, color) {
   c.fillStyle = color
@@ -53,33 +54,47 @@ export function paintSand(c, image, width, height, offset = 0, span = 1) {
   }
 }
 
+const sandTiles = new WeakMap()
+
+function repeatingSand(image) {
+  if (sandTiles.has(image)) return sandTiles.get(image)
+  const blend = Math.round(image.width * .12)
+  const tile = document.createElement('canvas'), edge = document.createElement('canvas')
+  tile.width = image.width - blend
+  edge.width = blend
+  tile.height = edge.height = image.height
+  const tc = tile.getContext('2d'), ec = edge.getContext('2d')
+  tc.drawImage(image, -blend, 0)
+  ec.drawImage(image, 0, 0)
+  const mask = ec.createLinearGradient(0, 0, blend, 0)
+  mask.addColorStop(0, 'transparent')
+  mask.addColorStop(1, '#000')
+  ec.globalCompositeOperation = 'destination-in'
+  ec.fillStyle = mask
+  ec.fillRect(0, 0, blend, edge.height)
+  tc.drawImage(edge, tile.width - blend, 0)
+  const sand = featheredSurface(tile)
+  sandTiles.set(image, sand)
+  return sand
+}
+
 export function shore(c, camera, images, t) {
   const { width: w, height: h, left, far } = camera, edge = far - .075 * h
   const sandHeight = h - edge
   paintBay(c, images.bay, w, edge + 3, .18 + .62 * left / FIELD.width)
   waterSurface(c, images.water, 0, edge * .86, w, edge * .14 + sandHeight * SURFACE_FADE + 2, t, left / FIELD.width)
-  c.save()
-  c.translate(0, edge)
-  paintSand(c, images.sand, w, sandHeight, left / FIELD.width, w / FIELD.width)
-  c.restore()
-  c.save()
-  c.translate(-left, 0)
-  const back = far - 6
-  for (let x = 360; x < 1610; x += 62) {
-    if (x < left - 70 || x > left + w + 10) continue
-    for (const dy of [-13, -7]) {
-      c.strokeStyle = '#565e4faa'
-      c.lineWidth = .9
-      c.beginPath()
-      c.moveTo(x, back + dy)
-      c.quadraticCurveTo(x + 31, back + dy + 5, x + 62, back + dy)
-      c.stroke()
+  if (images.sand?.naturalWidth) {
+    const tile = 2070, sand = repeatingSand(images.sand)
+    for (let i = Math.floor(left / tile); i * tile < left + w; i++) {
+      c.drawImage(sand, i * tile - left, edge, tile + .4, sandHeight)
     }
-    polygon(c,'#516055',[x-2,back,x-3,back-20,x,back-21,x+1,back-1])
-    polygon(c,'#83907b',[x,back-21,x+1.6,back-20,x+2,back-2,x+1,back-1])
-    line(c,x+2,back-1,x+6,back-4,'#59695166',1.8)
+  } else {
+    c.save()
+    c.translate(0, edge)
+    paintSand(c, null, w, sandHeight)
+    c.restore()
   }
-  c.restore()
+  jungleEdge(c, camera, images.jungle)
 }
 
 const materials = {
@@ -119,13 +134,98 @@ function relayMast(c, cx, y, height, size, live) {
   c.restore()
 }
 
+function driftwood(c, x, y, w, h) {
+  c.save()
+  c.translate(x, y)
+  c.scale(w / 75, h / 20)
+  polygon(c, '#736043', [0,-5,9,-10,28,-11,19,-20,24,-19,36,-12,58,-16,75,-14,68,-7,42,-5,22,0,4,-1])
+  polygon(c, '#b29a73', [2,-6,16,-10,38,-10,62,-14,73,-13,58,-10,30,-7,12,-4])
+  line(c, 11,-3,53,-9,'#574d3a',1.8)
+  line(c, 33,-8,56,-11,'#ccba90',1.2)
+  c.restore()
+}
+
+function hedgehog(c, atlas, x, front, w, h, flip) {
+  oval(c,x+w*.53,front-2,w*.49,h*.08,'#534b3a58')
+  if (atlas?.naturalWidth) {
+    jungleSprite(c, atlas, 'hedgehog', x-3, front-h, w+6, h, flip)
+  } else {
+    line(c,x+w*.12,front-4,x+w*.8,front-h,'#51534d',9)
+    line(c,x+w*.18,front-h,x+w*.85,front-1,'#716955',10)
+    line(c,x+w*.22,front,x+w*.82,front-h*.62,'#444a46',7)
+  }
+}
+
+function wireFence(c, atlas, x, ground, width, h) {
+  const count = Math.max(1, Math.round(width / 125)), span = width / count
+  for (let i = 0; i < count; i++) {
+    const post = x + i * span
+    if (atlas?.naturalWidth) {
+      jungleSprite(c, atlas, 'wire', post-1, ground-h, span+2, h, i % 2 === 1)
+    } else {
+      for (const t of [0,.5,1]) line(c,post+t*span,ground,post+t*span-1,ground-h,'#6a5945',3)
+      for (const t of [.4,.8]) line(c,post,ground-h*t,post+span,ground-h*t,'#54564b',1.3)
+    }
+  }
+}
+
+export function paintRestSeat(c, cam, images) {
+  const seat = SHORE_POST[0], x = seat.x - cam.left, y = floorY(cam, seat.y), s = actorScale(seat.y)
+  if (x < -40 || x > cam.width + 40) return
+  solid(c, x-19*s, y-1, y-6*s, 31*s, 18*s, 4*s, materials.crate)
+  if (images.crate?.naturalWidth) c.drawImage(images.crate, x-20*s, y-22*s, 33*s, 23*s)
+}
+
+function towerFrame(c, cam, tower, image) {
+  const x = tower.x - cam.left, w = tower.w, foot = ladderFoot(tower), s = actorScale(foot.y)
+  const bottom = floorY(cam, foot.y), deck = feetY(cam, { y: foot.y, lift: 1 }), eave = deck - 88*s
+  if (image?.naturalWidth) {
+    const split = Math.round(image.height * .55)
+    c.drawImage(image, 0, split, image.width, image.height-split, x, deck-1, w, bottom-deck+1)
+  } else {
+    for (const t of [.09,.89]) line(c,x+w*t,deck,x+w*t,bottom,'#61513d',6*s)
+    for (const t of [.23,.39]) line(c,x+w*t,deck,x+w*t,bottom,'#8e7753',3*s)
+    for (let y = deck+6*s; y < bottom; y += 12*s) line(c,x+w*.23,y,x+w*.39,y,'#675c46',2.5*s)
+    line(c,x+w*.08,deck,x+w*.89,bottom,'#61513d',4*s)
+  }
+  for (const t of [.12,.87]) {
+    line(c,x+w*t,deck,x+w*t,eave,'#504c38',5*s)
+    line(c,x+w*t-1.7*s,deck,x+w*t-1.7*s,eave,'#a0875b',1.4*s)
+  }
+  polygon(c,'#b2976c',[x,deck,x+w*.1,deck-6*s,x+w,deck-6*s,x+w*.92,deck+1])
+  c.fillStyle='#594d3b'
+  c.fillRect(x,deck,w*.92,4*s)
+  if (image?.naturalWidth) c.drawImage(image,0,0,image.width,image.height*.28,x-5*s,eave-54*s,w+10*s,59*s)
+  else polygon(c,'#665c45',[x-4,eave,x+w*.28,eave-17*s,x+w*.8,eave-17*s,x+w+4,eave])
+}
+
+export function paintTowerRail(c, cam, tower) {
+  const x = tower.x - cam.left, w = tower.w
+  if (x + w < 0 || x > cam.width) return
+  const foot = ladderFoot(tower), deck = feetY(cam, { y: foot.y, lift: 1 }), s = actorScale(foot.y)
+  for (const t of [.04,.21,.42,.71,.94]) line(c,x+w*t,deck+2*s,x+w*t,deck-21*s,'#68553d',3.3*s)
+  for (const [a,b] of [[.035,.22],[.41,.95]]) {
+    line(c,x+w*a,deck-20*s,x+w*b,deck-20*s,'#6e563c',3.6*s)
+    line(c,x+w*a,deck-21*s,x+w*b,deck-21*s,'#c7a375',1.15*s)
+  }
+}
+
 export function paintCover(c, cam, r, images, towerDestroyed) {
   const image = images[r.kind]
   const x = r.x - cam.left, front = floorY(cam, r.y + r.h), rear = floorY(cam, r.y)
   const size = actorScale(r.y + r.h), h = coverHeight(r), side = Math.min(r.w * .17, 13 * size)
   const colors = materials[r.kind]
+  if (r.kind === 'hedgehog') return hedgehog(c, images.jungle, x, front, r.w, h, r.x % 2 === 0)
+  if (r.kind === 'wire') return wireFence(c, images.jungle, x, front, r.w, h)
   polygon(c, '#3a453c47', [x-2,front+1,x+r.w-side,front+3,x+r.w+17,rear+6,x+r.w,rear-1])
-  if (r.kind === 'tower' || r.kind === 'mast') {
+  if (r.kind === 'driftwood') return driftwood(c, x, front, r.w, h)
+  if (r.kind === 'tower') return towerFrame(c, cam, r, image)
+  if (r.kind === 'hut' || r.kind === 'barracks') {
+    if (images.jungle?.naturalWidth) jungleSprite(c, images.jungle, r.kind, x - 5, rear - h, r.w + 10, front - rear + h)
+    else solid(c, x, front, rear, r.w, h, side, materials.crate)
+    return
+  }
+  if (r.kind === 'mast') {
     const plinth = 33 * size
     solid(c, x, front, rear, r.w, plinth, side, colors)
     const concrete = images.wall
@@ -134,16 +234,10 @@ export function paintCover(c, cam, r, images, towerDestroyed) {
       c.drawImage(concrete,concrete.width*.64,concrete.height*.51,concrete.width*.21,concrete.height*.31, x,front-plinth,r.w-side,plinth)
       c.restore()
     }
-    const head = front - plinth, height = h - plinth, width = height * .59
-    if (r.kind === 'mast') {
-      c.save(); c.translate(x + r.w * .5, head - 1)
-      if (towerDestroyed) c.transform(1, .06, -.72, .12, 0, 0)
-      relayMast(c,0,0,height,size,!towerDestroyed)
-      c.restore()
-      return
-    }
-    if (image?.naturalWidth) c.drawImage(image, x + (r.w - width) / 2, head - height, width, height)
-    else { line(c, x+8,head,x+15,head-height,colors[2],4); line(c,x+r.w-9,head,x+r.w-17,head-height,colors[2],4); c.fillStyle=colors[1]; c.fillRect(x+8,head-height,r.w-16,22) }
+    c.save(); c.translate(x + r.w * .5, front - plinth - 1)
+    if (towerDestroyed) c.transform(1, .06, -.72, .12, 0, 0)
+    relayMast(c,0,0,h-plinth,size,!towerDestroyed)
+    c.restore()
     return
   }
   if (r.kind === 'station' && image?.naturalWidth) {

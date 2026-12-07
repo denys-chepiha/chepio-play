@@ -3,7 +3,7 @@ import Controls from './Controls.js'
 import FlightBriefing from './FlightBriefing/FlightBriefing.js'
 import IslandView from './IslandView.js'
 // Domain
-import { nearCover } from './geometry.js'
+import { nearCover, nearLadder } from './geometry.js'
 import { createMission, finishLanding, knifeContact, neutralInput, skipBriefing, stepMission } from './mission.js'
 import smoothFrame from './smoothFrame.js'
 // Services
@@ -17,7 +17,7 @@ import './battle.css'
 // Consts
 import { ACTIONS, validCode } from '../network/protocol.js'
 import { portraits } from './art.js'
-import { BRIEFING_DURATION, COVERS, FIGHTERS, FIGHTER_IDS, LANDING_DURATION, RELAY, STEP, WEAPONS, distance, landingClock } from './island.js'
+import { BRIEFING_DURATION, COVERS, FIGHTERS, FIGHTER_IDS, LANDING_DURATION, RELAY, SHORE_POST, STEP, WEAPONS, distance, landingClock } from './island.js'
 
 const el = id => document.getElementById(id)
 const dialog = el('dialog'), canvas = el('island')
@@ -27,7 +27,7 @@ if (import.meta.env.MODE === 'armageddon') {
 const view = new IslandView(canvas)
 const flightBriefing = new FlightBriefing(el('flight-briefing'))
 const fighters = new Map()
-const objectives = { beach: 'Очистите пляж', station: 'Освободите станцию', relay: 'Уничтожьте радиовышку', won: 'Радиовышка уничтожена', lost: 'Сигнал потерян' }
+const objectives = { beach: 'Пройдите береговой пост', station: 'Освободите базу в джунглях', outpost: 'Снимите охрану радиовышки', relay: 'Уничтожьте радиовышку', won: 'Радиовышка уничтожена', lost: 'Сигнал потерян' }
 let selected = 'amber', network = false, connecting = false, room = '', roster = [], host = '', localId = ''
 let localPlay = false, guest = null, round = 0, localIds = []
 const seatFighters = [...FIGHTER_IDS]
@@ -295,9 +295,10 @@ function bindings() {
   for (const [label, keys] of [
     ['Движение', 'WASD / левый стик'], ['Прицел', localPlay ? 'Мышь / правый стик' : 'Мышь или IJKL / правый стик'],
     ['Атака / бросок', 'ЛКМ или F / RT · R2'], ['Укрыться / отойти', 'E / A · ×'], ['Прыжок / перелезть', 'Пробел / B · ○'],
-    ['Крестовина', '↑ автомат · ↓ пистолет · → нож · ← граната'],
+    ['Подняться / спуститься по лестнице', 'E у лестницы вышки / A · ×'],
+    ['Крестовина', '↑ МП5 · ↓ пистолет · → нож · ← граната'],
     ['Выбрать снаряжение', localPlay ? '1–4 / крестовина геймпада' : 'Стрелки или 1–4 / крестовина геймпада'],
-    ['Автомат ↔ пистолет', 'Y / Y · △'], ['Ползти / встать','C / нажатие левого стика'],
+    ['МП5 ↔ пистолет', 'Y / Y · △'], ['Ползти / встать','C / нажатие левого стика'],
     ['Захват', 'Атака с ножом рядом с часовым со спины'], ['Перезарядить', 'R / X · □'], ['Способность', 'Q / LB · L1'], ['Меню', 'Esc / Menu · Options'],
     ...(localPlay ? [['Игрок 2 · движение и прицел','Стрелки / IJKL'],['Атака и быстрый обмен','Enter / U'], ['Выбор снаряжения','7 / 8 / 9 / 0 или Num 8 / 2 / 6 / 4'], ['Ползти / встать','Левый Shift или Num 5'],
       ['Укрытие и прыжок','/ и правый Shift'],['Перезарядка и способность','O / P']] : [])
@@ -370,6 +371,14 @@ function grabHint(p, enemies, seat = 0) {
   return key + ' · Захват'
 }
 
+function ladderHint(p, seat = 0) {
+  if (p.climbing) return p.climbing > 0 ? 'Подъём по лестнице' : 'Спуск по лестнице'
+  if (p.jump || (p.tower == null && !nearLadder(p))) return ''
+  const key = controls.padSeats[seat] != null ? (controls.family === 'PlayStation' ? '×' : 'A')
+    : matchMedia('(any-pointer:coarse)').matches ? 'А' : seat === 1 ? '/' : 'E'
+  return key + (p.tower != null ? ' · Спуститься' : ' · Подняться на вышку')
+}
+
 function stock(p) {
   const item = WEAPONS[p.weapon] || WEAPONS.rifle
   if (p.weapon === 'knife') return p.grab ? 'Захват' : 'Ближний бой'
@@ -411,7 +420,7 @@ function splitHud(s) {
     setText(pane.querySelector('b'),'P' + (i+1) + ' · ' + f.name + ' · ' + Math.ceil(p.hp) + '/' + f.hp)
     showSlot(pane.firstElementChild,p.weapon)
     setText(pane.querySelector('span'),gun.name + ' · ' + stock(p))
-    setText(pane.querySelector('small'), p.hp<=0 ? 'Нужна помощь' : grabHint(p,s.enemies,i) || f.skill + (p.skillTime ? ' · ' + Math.ceil(p.skillTime) + ' с' : ''))
+    setText(pane.querySelector('small'), p.hp<=0 ? 'Нужна помощь' : grabHint(p,s.enemies,i) || ladderHint(p,i) || f.skill + (p.skillTime ? ' · ' + Math.ceil(p.skillTime) + ' с' : ''))
   })
 }
 
@@ -428,18 +437,21 @@ function hud(s, p) {
   setText(el('weapon'),gun.name)
   setText(el('rounds'),stock(p))
   setText(el('ability'), skillKey + ' · ' + f.skill + (p.skillTime > 0 ? ' · ' + Math.ceil(p.skillTime) + ' с' : ''))
-  setText(el('objective'), objectives[s.phase])
-  const detail = s.phase === 'relay' ? distance(p, RELAY) <= RELAY.radius ? 'Уничтожение · ' + Math.round(s.relay * 100) + '%' : 'К радиовышке на востоке →'
-    : s.phase === 'station' || s.phase === 'beach' ? 'Часовые на посту · ' + s.enemies.length : ''
+  const approach = s.phase === 'beach' && p.x < SHORE_POST[0].x - 355
+  const title = approach ? 'Идите вдоль берега' : objectives[s.phase]
+  setText(el('objective'), title)
+  const detail = approach ? (p.x < 850 ? 'На восток, вдоль прибоя →' : 'Через полосу заграждений →')
+    : s.phase === 'relay' ? distance(p, RELAY) <= RELAY.radius ? 'Уничтожение · ' + Math.round(s.relay * 100) + '%' : 'К радиовышке на востоке →'
+    : ['beach', 'station', 'outpost'].includes(s.phase) ? 'Часовые на посту · ' + s.enemies.filter(e => !e.sector || e.sector === s.phase).length : ''
   setText(el('objective-detail'), detail)
   const cover = p.cover || nearCover(p)
   const key = family === 'PlayStation' ? ['×', '○'] : family ? ['A', 'B'] : ['E', 'Пробел']
   const grab = grabHint(p,s.enemies)
-  const cue = !hp ? 'Союзник рядом может поднять вас' : p.grab ? 'Захват' : grab || (p.prone ? (family ? 'L3' : 'C') + ' · Встать' : cover && !p.jump
+  const cue = !hp ? 'Союзник рядом может поднять вас' : p.grab ? 'Захват' : grab || ladderHint(p) || (p.prone ? (family ? 'L3' : 'C') + ' · Встать' : cover && !p.jump
     ? p.cover ? key[0] + ' · Отойти' + (COVERS[cover.index].low ? '   ' + key[1] + ' · Перелезть' : '') : key[0] + ' · Укрыться' : '')
   el('near-hint').hidden = !cue
   setText(el('near-hint'), cue)
-  if (lastPhase !== s.phase) { el('announcement').textContent = objectives[s.phase]; lastPhase = s.phase }
+  if (lastPhase !== title) { el('announcement').textContent = title; lastPhase = title }
   if (localIds.length > 1) splitHud(s)
 }
 

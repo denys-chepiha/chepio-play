@@ -8,7 +8,9 @@ Open the site root to see the Chepio Play game library. Hover over the Hospital 
 
 Choose **Играть** in Hospital, name the doctor and choose a portrait. On later visits, choose an existing card, use its pencil to rename the doctor or create another. Profiles and scores persist in this browser on this origin.
 
-Touch a ringing ward door and then a patient. Look at the picture above their head, open the doctor's bag and drag the item to the indicated body part. A drink goes to the mouth. A plaster can go on a knee, elbow or hand. Each completed request earns ten stars. Five minutes of play cover the shift from 08:00 to 18:00. The nurse's desk shows calls on all five floors. A stairwell door leads to an adjacent floor while the lift is busy.
+Every patient arrives by ambulance at first-floor reception. Follow the stretcher or use the nursing station to find a ringing ward. Children stay in room 501 in pediatrics. Inside the ward, touch a patient to see their request on the left and the doctor's open bag on the right. Drag the matching picture to the highlighted body part. Give a drink at the mouth or place a plaster on a knee, elbow or hand. Touch the door at the right edge of the room to return to the corridor.
+
+Each completed request earns ten points. Five minutes of play cover the shift from 08:00 to 18:00. The map in the upper-right corner shows the doctor's floor and the lift car. When a stretcher has the lift, the stairwell door leads to an adjacent floor.
 
 To install on an 11-inch iPad, open the library in Safari and select **Share → Add to Home Screen**. Enable **Open as Web App** when offered. The Chepio Play icon launches the library in its own window. After its first online download completes, the library, preview and game work offline. Inside Hospital, the expand button requests fullscreen where the browser supports it. [Apple's iPad guide](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados)
 
@@ -21,7 +23,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The dev server prints its local and network addresses. For the production build and the offline worker, run:
+The dev server prints its local and network addresses. Run the tests and preview the production build with the following commands.
 
 ```sh
 pnpm test

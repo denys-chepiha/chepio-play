@@ -2,19 +2,8 @@
 .walking-doctor .walker-strip{position:absolute;inset:0;display:block;background-size:400% 300%;background-position:33.333% 0;background-repeat:no-repeat;transform-origin:center bottom}
 .walking-doctor[data-dir=left] .walker-strip,.walking-doctor[data-dir=right] .walker-strip{background-position-y:50%}
 .walking-doctor[data-dir=left] .walker-strip{scale:-1 1}.walking-doctor[data-dir=up] .walker-strip{background-position-y:100%}
-.walking-doctor.walking .walker-strip,.porter{animation:gait .56s steps(1) infinite}
+.walking-doctor.walking .walker-strip{animation:gait .56s steps(1) infinite}
 @keyframes gait{0%{background-position-x:0}25%{background-position-x:33.333%}50%{background-position-x:66.666%}75%{background-position-x:100%}}
 .station-nurse,.map-nurse{background-image:url('/games/hospital/art/nurses.webp');background-size:500% 300%;background-position:var(--nurse-col) 0;background-repeat:no-repeat;animation:nursing 5.2s steps(1) infinite}
 .station-nurse{position:absolute;left:51%;bottom:var(--desk-bottom);height:16%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
 .map-nurse{height:65px;width:65px;margin:auto}@keyframes nursing{0%,94%{background-position-y:0}27%,79%{background-position-y:50%}46%{background-position-y:100%}}
-.moving-gurney{z-index:2;width:26%;height:25%;bottom:23%;pointer-events:none}.team-left .transport-team{scale:-1 1}
-.transport-team{position:relative;display:block;width:100%;height:100%}
-.transport-team .gurney{position:absolute;display:block;left:23%;width:59%;height:80%;bottom:0;z-index:2}
-.porter{position:absolute;bottom:0;width:34%;height:100%;background:url('/games/hospital/art/porters.webp') 0 0/400% 300% no-repeat}
-.porter-a{left:0;z-index:3}.porter-b{right:0;background-position-y:50%;animation-delay:-.28s;z-index:1}.porter-c{left:28%;height:91%;bottom:8%;background-position-y:100%;animation-delay:-.14s}
-.bay-ambulance{width:34%;height:34%;object-fit:contain;object-position:center bottom;z-index:2;pointer-events:none}
-.transport-status{max-width:38%;bottom:2.4%;right:1.5%;background:#fff5da;border:2px solid #315545}
-.transport-status.with-film{width:clamp(170px,24vw,350px);padding:6px;gap:4px;box-shadow:0 3px #718b73}
-.transport-status.opposite{left:1.5%;right:auto}.film-car{object-fit:contain;object-position:center bottom;width:46%;height:68%;bottom:6%}
-.film-cart{bottom:9%;height:48%;width:43%;z-index:1}.film-cart .rail{border-width:1px}.film-cart .wheel{border-width:1px}
-@media(max-width:600px){.transport-status.with-film{padding:3px}.transport-status strong{font-size:9px}}

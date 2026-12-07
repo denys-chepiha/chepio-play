@@ -21,3 +21,9 @@ The release is a static directory and includes all art and interface code. The b
 We evaluated the Hub's preferred Vite PWA plugin. Its Workbox build pipeline added more than 300 development packages and included a browser-data package licensed under CC-BY-4.0, outside the owner's default list. The static game requires only same-origin precaching and navigation. The smaller build implements those two behaviors directly.
 
 Profile and cache data are local to the browser and origin. A different host, browser profile or cleared website data starts a separate card file. Home Screen installation and tablet-specific Safari chrome still require a physical device acceptance check. The app allows either orientation and respects safe-area insets.
+
+## Implementation updates
+
+The collection now shares one installation and offline cache. Its scope and update lifecycle are documented in [decision 0002](0002-chepio-play-library.md).
+
+Patient admissions and departures share the shift clock. `transport.js` defines their phases and the lift car's position. `HospitalTraffic` renders that route in the bay, corridor, ward and mini-map. A bed reservation persists through transport so another arrival cannot claim the same bed. `CareVisit` translates a tool and body target into one model action. The patient and bag share a dialog so a captured pointer can travel between the panels.

@@ -6,6 +6,7 @@ const plus = (x,y,color) => p('M'+(x+2)+' '+y+'h3v2h2v3h-2v2h-3v-2h-2v-3h2z',col
 const spark = p('M12 2h2v6h-2zM19 6h2v2h-2v2h-2V8h2zM17 13h5v2h-5z',coral)
 const face = p('M6 4h3V2h7v2h3v3h2v8h-3v3h-3v2h-6v-2H6v-3H4V7h2z',ink)+p('M7 6h3V4h5v2h3v7h-2v3h-3v2h-3v-2H8v-3H6V7h1z','#ffc494')+box(8,9,2,2,ink)+box(15,9,2,2,ink)
 const drawings = {
+  bear: '<circle cx="5" cy="6" r="4" fill="#79573d"/><circle cx="19" cy="6" r="4" fill="#79573d"/><ellipse cx="12" cy="13" rx="10" ry="9" fill="#cf9668" stroke="#674f3e" stroke-width="2"/><ellipse cx="12" cy="16" rx="5" ry="3.5" fill="#ffe4ad"/><path d="M10 14h4l-2 2z" fill="#594a3c"/>'+box(7,10,2,2,ink)+box(15,10,2,2,ink),
   gamepad: p('M6 4h12v2h3v3h1v9h-2v2h-3v-2h-2v-2H9v2H7v2H4v-2H2V9h1V6h3z',ink)+p('M6 6h12v2h2v9h-2v-2h-2v-1H8v1H6v2H4V9h2z',mint)+p('M7 8h2v2h2v2H9v2H7v-2H5v-2h2z',ink)+box(15,10,2,2,ink)+box(17,8,2,2,ivory),
   play: p('M5 2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5z'),
   book: p('M2 4h7v1h3v1h1V5h3V4h6v15h-6v1h-3v1h-2v-1H8v-1H2z',ink)+p('M4 6h4v1h3v11H9v-1H4z',gold)+p('M14 8h3V6h3v11h-4v1h-2z',ivory)+box(5,9,3,1,ink)+box(5,12,4,1,ink),

@@ -1,0 +1,71 @@
+.ward-exit {
+  position: absolute; right: -.5%; bottom: 7%; height: 58%; width: 10%; min-width: 46px; z-index: 3;
+  padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end;
+}
+.ward-exit img { width: 100%; height: 100%; object-fit: contain; object-position:right bottom; filter: drop-shadow(-2px 3px 2px #4e322c44); }
+.ward-exit .exit-cue { position: absolute; right: 12%; bottom: 22%; border-radius: 50%; width: clamp(29px,3.8vw,52px); aspect-ratio: 1;
+  display: grid; place-items: center; background: #fff3ca; border: 2px solid #41695b; box-shadow: 0 2px #648b75; }
+.exit-cue svg { width: 56%; height: 56%; transform: rotate(180deg); }
+.ward-exit:hover .exit-cue,.ward-exit:focus-visible .exit-cue { background: #ffe193; }
+.bay .scene-back { top:auto; bottom:3%; left:2%; right:auto; }
+.hall-lift { position:absolute; z-index:1; top:var(--lift-top,36%); bottom:var(--lift-bottom,34%); left:var(--lift-left,21%); width:var(--lift-width,11.3%);
+  border:2px solid #526960; overflow:hidden; background:linear-gradient(90deg,#4f6b6a,#96a6a0 13%,#ccd1bd 15%,#b4c0af 80%,#788b82 84%,#425c57); }
+.lift-wall { position:absolute; inset:6% 12% 9%; border-bottom:7px solid #84968a; border-top:4px solid #e8dfb5; box-shadow:inset 0 -18px #9ca89c; }
+.lift-wall::after { content:""; position:absolute; left:4%; right:4%; height:2%; bottom:34%; background:#f4e0b0; box-shadow:0 2px #657877; }
+.hall-lift>i { position:absolute; height:100%; width:50%; top:0; background:linear-gradient(118deg,#c1c5b6,#e8e2c7 48%,#b0b4a3 53%,#c9cbba 77%);
+  border:1px solid #65746a; transform:translateX(calc(-100% * var(--open))); }
+.hall-lift>i:last-child { right:0; transform:translateX(calc(100% * var(--open))); }
+.hall-lift>i:nth-child(2) { left:0; }
+.world-crew,.bay-crew { position:absolute; pointer-events:none; z-index:2; height:26%; aspect-ratio:2.55; width:auto;
+  bottom:calc(22% + 15% * var(--retreat,0)); transform-origin:50% 100%; transform:translateX(-50%) scale(var(--depth,1)); }
+.world-crew:after,.bay-crew:after { content:""; position:absolute; left:9%; right:9%; bottom:0; height:6%; border-radius:50%; background:#334d4930; z-index:-1; }
+.crew-group { position:relative; display:block; width:100%; height:100%; }
+.heading-left .crew-group { transform:scaleX(-1); }
+.occupied-stretcher { position:absolute; z-index:2; bottom:0; left:17%; width:66%; height:auto; }
+.orderly { position:absolute; display:block; height:100%; width:auto; aspect-ratio:136/204; background:url('/games/hospital/art/crew-walk.webp') 0 0/400% 300% no-repeat; animation:gait .62s steps(1) infinite; }
+.orderly.pushing { left:0; z-index:3; }.orderly.guiding { right:0; z-index:3; scale:-1 1; background-position-y:50%; animation-delay:-.28s; }
+.orderly.alongside { left:66%; bottom:14%; height:96%; z-index:1; scale:-1 1; background-position-y:100%; animation-delay:-.14s; }
+.bay-action { position:absolute; inset:0; pointer-events:none; }
+.bay .bay-action { z-index:2; }
+.bay-crew { height:25%; bottom:calc(14% + 5% * var(--retreat,0)); z-index:3; }
+.ambulance-vehicle { position:absolute; width:46%; aspect-ratio:540/320; transform:translateX(-50%) scale(var(--van-scale,1)); transform-origin:50% 100%; }
+.van-body,.van-body img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+.van-body { transform:translateY(var(--suspension)); }.van-shadow { position:absolute; bottom:1%; left:30%; width:68%; height:10%; border-radius:50%; background:#30434440; filter:blur(2px); }
+.ambulance-film { position:absolute; z-index:5; right:1.6%; bottom:2%; width:clamp(195px,25vw,355px); padding:4px;
+  border:2px solid #38594e; border-radius:10px; background:#fff3d4; box-shadow:0 3px #718a75; pointer-events:none; }
+.ambulance-film.opposite { right:auto; left:1.6%; }
+.ambulance-film .bay-action { position:relative; aspect-ratio:1.94; overflow:hidden; border-radius:6px; background:url('/games/hospital/art/bay.webp') center/100% 100%; }
+.ambulance-film strong { display:block; font-size:clamp(10px,1vw,14px); text-align:center; margin:3px 0 0; }
+.floor-mini,.stair-window { position:absolute; z-index:6; right:1.4%; top:2%; padding:5px; background:#fff8e9f4; border:2px solid #527162; border-radius:9px; box-shadow:0 3px #66816e8c; }
+.floor-mini { width:clamp(97px,12vw,166px); display:grid; grid-template-columns:1fr 16px; gap:4px; text-align:left; color:#334e43; }
+.mini-levels { display:grid; gap:1px; }
+.mini-level { display:grid; grid-template-columns:13px 15px 1fr; align-items:center; gap:2px; min-height:15px; font-size:clamp(8px,.86vw,12px); line-height:1; }
+.mini-level b { display:grid; place-items:center; color:#3e5348; background:var(--unit); border-radius:3px; height:100%; }
+.mini-level .icon { width:13px; height:13px; }.mini-level.here,.mini-level.destination { font-weight:900; background:var(--unit); border-radius:3px; }
+.mini-level.here span::after { content:'●'; margin-left:3px; color:#26785d; font-size:8px; }
+.mini-shaft { position:relative; border:1px solid #899c89; border-radius:4px; background:repeating-linear-gradient(0deg,#c4d2c3,#c4d2c3 19%,#879b88 20%); }
+.mini-cabin { position:absolute; left:0; right:0; height:18%; transform:translateY(-50%); border:2px solid #365a54; border-radius:3px;
+  overflow:hidden; background:#eef1cf; }
+.mini-cabin>img { display:block; margin:auto; height:100%; width:auto; opacity:0; }
+.mini-cabin>i { position:absolute; top:0; bottom:0; width:50%; background:linear-gradient(115deg,#fff1b1,#cabf90); border:1px solid #758675; }
+.mini-cabin>i:nth-child(2) { left:0; transform:translateX(calc(-100% * var(--slide,0))); }
+.mini-cabin>i:last-child { right:0; transform:translateX(calc(100% * var(--slide,0))); }
+.mini-destination { grid-column:1/-1; padding:4px; border-top:1px solid #b7c5aa; text-align:center; font-size:clamp(12px,1.3vw,18px); font-weight:800; }
+.floor-mini.riding { width:clamp(165px,21vw,265px); grid-template-columns:1fr 36px; padding:8px; }
+.floor-mini.riding .mini-level { grid-template-columns:24px 23px 1fr; min-height:clamp(22px,3.8vh,38px); gap:5px; font-size:clamp(12px,1.3vw,17px); }
+.floor-mini.riding .mini-level .icon { width:20px; height:20px; }.floor-mini.riding .mini-cabin>img { opacity:1; }
+.floor-mini.riding .mini-cabin>i { background:linear-gradient(to bottom,#cbb56f 13%,#9bd8d66b 14%,#b1e6e280 68%,#ccba82 69%); }
+.floor-mini.travelling { outline:2px solid #ebbf69; color:#1e4f43; }.doctor-in-transit #walker { opacity:0; }
+.stair-window { top:auto; bottom:15%; width:clamp(145px,19vw,252px); pointer-events:none; }
+.stair-cutaway { position:relative; aspect-ratio:1.42; border-radius:5px; overflow:hidden; background:linear-gradient(#c0e0d9 0 68%,#ecdbaf 68%); border:1px solid #749084; }
+.stair-glass { position:absolute; left:15%; top:10%; width:41%; height:31%; border:3px solid #fff3cd; background:linear-gradient(140deg,#a4dedd,#dbf1e8); }
+.flight i { position:absolute; width:12%; height:10%; background:#e9bb86; border-top:3px solid #fff0bd; box-shadow:inset 0 -1px #8d795f; }
+.stair-handrail { position:absolute; top:52%; left:9%; width:82%; height:2%; background:#82a99b; transform:rotate(-25deg); }
+.stair-doctor { position:absolute; height:38%; aspect-ratio:2/3; transform:translateX(-50%); }
+.stair-doctor i { display:block; width:100%; height:100%; background-position:0 50%; background-size:400% 300%; animation:gait .52s steps(1) infinite; }
+.stair-doctor.descending i { scale:-1 1; }.stair-window strong { display:block; text-align:center; font-size:clamp(10px,1.1vw,16px); }
+@media(max-width:600px) {
+  .floor-mini { grid-template-columns:1fr 11px; gap:2px; padding:3px; width:95px; }
+  .mini-level { min-height:12px; grid-template-columns:10px 11px 1fr; }.mini-level .icon { width:10px; height:10px; }
+  .ambulance-film { width:36%; min-width:115px; }.ambulance-film strong { font-size:8px; }
+}

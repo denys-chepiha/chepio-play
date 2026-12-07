@@ -1,6 +1,6 @@
 # Chepio Play
 
-Chepio Play is a collection of browser games. Its first game, **Hospital · Маленький доктор**, is a Russian-language, touch-first hospital game for children aged four to five.
+Chepio Play is a collection of browser games. Its first game, **Hospital · Маленький доктор**, is a Russian-language, touch-first hospital game for children aged four to five. [Open the game library](https://chepio-play.vercel.app/)
 
 ## Open the library
 
